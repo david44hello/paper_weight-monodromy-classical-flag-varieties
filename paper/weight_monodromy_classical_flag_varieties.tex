@@ -1,0 +1,553 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Deligne's Weight-Monodromy Conjecture Proved for Complete Intersections in Classical Flag Varieties},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\bigboxtimes}{\mathop{\mathchoice{\vcenter{\hbox{\Large$\boxtimes$}}}{\vcenter{\hbox{\large$\boxtimes$}}}{\boxtimes}{\boxtimes}}\displaylimits}
+
+\newcommand{\stmtname}{}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[1]{\renewcommand{\stmtname}{#1}\begin{stmtplain}}{\end{stmtplain}}
+
+\title[Weight-monodromy for classical flag varieties]{Deligne's Weight-Monodromy Conjecture Proved for Complete Intersections in Classical Flag Varieties}
+\author{Dave Goel}
+\subjclass[2020]{Primary 14F20, 11G25; Secondary 14G45, 14M15}
+\keywords{weight-monodromy conjecture, perfectoid spaces, flag varieties, Grassmannians, Schur functors, complete intersections, Gushel--Mukai varieties}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let \(k\) be a finite extension of \(\mathbb{Q}_p\) and let \(\ell \neq p\) be a prime. Deligne\textquotesingle s \(\ell\)-adic weight-monodromy conjecture predicts that, for a smooth projective variety over \(k\), the \(r\)-th graded piece of the monodromy filtration on \(H^i\) is pure of weight \(i + r\). Scholze proved it for smooth set-theoretic complete intersections in smooth projective toric varieties, using perfectoid spaces and Frobenius-lifting endomorphisms of the toric ambient space. Flag varieties \(G/P\) with a simple factor that is not a projective space have no such endomorphisms, so they remained out of reach.
+
+We prove the conjecture in every cohomological degree for every smooth projective variety over \(k\) that is a set-theoretic complete intersection of hypersurfaces in a polarized classical flag variety \((G/P) \times T\). Here \(G\) is any connected reductive group whose geometric simple factors have classical types \(A_n, B_n, C_n, D_n\), \(P\) is any parabolic subgroup, and \(T\) is any smooth projective toric variety. More generally, we prove it for every smooth zero locus of a regular section of a direct sum of nontrivial polynomial Schur-functor bundles on a product of Grassmannians and smooth projective toric varieties. Consequences include all smooth complete intersections in Grassmannians, in symplectic and orthogonal Grassmannians, and in partial and full classical flag varieties; smooth Fano varieties of \((d-1)\)-planes of expected dimension in complete intersections in \(\mathbb{P}^{n-1}\); all smooth Gushel--Mukai varieties; and all smooth Debarre--Voisin fourfolds.
+
+The proof pulls the variety back to a singular, possibly excess-dimensional subvariety of a product of projective spaces and toric varieties. A sign-character projection, a pigeonhole vanishing argument, and a Vandermonde class isolate its cohomology from the excess loci. We then tilt to a smooth complete intersection over a global function field, using a characteristic-\(p\) Bertini theorem and Kummer invariance of localized Chern classes, and conclude with Deligne\textquotesingle s equal-characteristic theorem, Poincar\'e duality, and Hard Lefschetz. Elementary steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Lean's mathematical library does not yet contain the \'etale-cohomological and perfectoid machinery of Theorems A and B, so those theorems are not formalized; the algebraic and combinatorial steps of their proofs are, and they are checked with lake comparator using nanoda 0.4.32. Lemma 2.1 for Weil $q$-numbers, the uniqueness of the monodromy filtration, the sign-projection and Vandermonde computations of Propositions 3.2 and 3.3, the linear algebra of Theorem 4.1, root uniqueness in Lemma 5.2, the roots-of-unity calculations in Lemma 5.3, and the counts of Section 7 and Corollary C are proved in Lean 4 from Lean's three standard axioms; the final deductions of Corollary 2.2, Theorem 6.1 and Theorem B are proved with their geometric inputs as hypotheses. Lean source: \url{https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v1/lean}}
+
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+
+Let \(k\) be a \(p\)-adic local field (a finite extension of \(\mathbb{Q}_p\)) with residue field \(\mathbb{F}_q\) and algebraic closure \(\bar k\), let \(\ell \neq p\) be a prime, and let \(G_k = \operatorname{Gal}(\bar k / k)\) with inertia subgroup \(I_k\) and pro-\(\ell\) tame quotient \(t_\ell : I_k \to \mathbb{Z}_\ell(1)\). For a smooth proper variety \(X\) over \(k\) and an integer \(i \ge 0\), Grothendieck\textquotesingle s quasi-unipotence theorem (\cite[{Proposition 9.1, p. 307}]{Sch12}) gives an open subgroup \(I_1 \subset I_k\) acting unipotently on \(V = H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)\) via \(\rho(\sigma) = \exp(N t_\ell(\sigma))\) for a unique nilpotent monodromy operator \(N : V \to V(-1)\). Fixing an isomorphism \(\mathbb{Q}_\ell(1) \cong \mathbb{Q}_\ell\), \(N\) determines a unique separated, exhaustive, increasing monodromy filtration \(\operatorname{Fil}^N_\bullet V\) satisfying \(N(\operatorname{Fil}^N_r V) \subset \operatorname{Fil}^N_{r-2} V\) and \(N^r : \operatorname{gr}^N_r V \xrightarrow{\sim} \operatorname{gr}^N_{-r} V\) for all \(r \ge 0\) (\cite[{Definition/Proposition 9.2, p. 307}]{Sch12}). \textbf{Deligne\textquotesingle s \(\ell\)-adic weight-monodromy conjecture} asserts that for every \(r \in \mathbb{Z}\) and every lift \(\Phi \in G_k\) of geometric Frobenius, all eigenvalues of \(\Phi\) on \(\operatorname{gr}^N_r V\) are Weil \(q\)-numbers of weight \(i + r\), i.e., algebraic numbers \(\alpha\) satisfying \(|\iota(\alpha)| = q^{(i+r)/2}\) for every embedding \(\iota : \overline{\mathbb{Q}} \hookrightarrow \mathbb{C}\).
+
+In equal characteristic \(p\), Deligne \cite[{Th\'eor\`eme 1.8.4}]{Del80} proved the conjecture for varieties arising from smooth proper families over curves over \(\mathbb{F}_q\) (extended to arbitrary equal-characteristic local fields by Ito \cite{Ito05}). In mixed characteristic, beyond curves, abelian varieties, surfaces (via \cite{RZ82} and de Jong\textquotesingle s alterations \cite{dJ96}), and \(p\)-adically uniformized or Shimura varieties, the landmark breakthrough was Scholze\textquotesingle s proof \cite[{Theorem 9.6}]{Sch12} for smooth set-theoretic complete intersections in smooth projective toric varieties, using perfectoid spaces to tilt to equal characteristic (later adapted to \(p\)-adic realizations for scheme-theoretic complete intersections in \cite{BKV25}, and to complete intersections in abelian varieties via multiplication-by-\(p\) towers in \cite{Wea23}).
+
+Scholze\textquotesingle s method relies fundamentally on the existence of a finite surjective Frobenius-lifting endomorphism \(\varphi : W \to W\) of the ambient variety. By the endomorphism rigidity of rational homogeneous spaces (initiated for Picard rank one by Paranjape--Srinivas \cite{PS89}), a homogeneous space \(G/P\) containing a non-projective-space simple factor admits no finite surjective endomorphism that is non-isomorphic on every factor, and in particular no Frobenius-lifting endomorphism. Consequently, complete intersections in Grassmannians, symplectic and orthogonal Grassmannians, and general classical flag varieties---as well as Fano varieties of linear subspaces on complete intersections, Gushel--Mukai varieties, and Debarre--Voisin fourfolds---have remained outside the reach of perfectoid toric methods.
+
+\subsection{Main results}
+
+We resolve this obstruction for all classical flag varieties and all homogeneous polynomial Schur-functor bundle zero loci on products of Grassmannians and toric varieties.
+
+\begin{stmt}{Theorem A}[Complete intersections in classical flag varieties]
+Let \(k\) be a \(p\)-adic local field and let \(\ell \neq p\) be a prime. Let \(G\) be a connected reductive algebraic group over \(k\) whose geometric simple factors are all of classical types \(A_n, B_n, C_n, D_n\), let \(P \subset G\) be a parabolic subgroup over \(k\), and let \(T = \prod_{a=1}^u T_a\) (\(u \ge 0\)) be a smooth projective toric variety over \(k\) (or any \(k\)-form thereof, with \(\dim T_a \ge 1\) for all \(a\); when \(u = 0\), \(T = \operatorname{Spec} k\)). Let \(\mathcal{L}_1, \dots, \mathcal{L}_c\) (\(c \ge 1\)) be line bundles on \((G/P) \times T\) whose restrictions to every \(T_a\) are ample or trivial, whose restrictions to every simple factor of \(G/P\) are globally generated, such that each \(\mathcal{L}_r\) is nontrivial on at least one factor of \((G/P) \times T\), and such that on every simple factor of type \(D_m\) (\(m \ge 3\)) where \(P\) omits both spinor nodes \(m-1\) and \(m\), the coefficients \((a_r, b_r)\) of \((\omega_{m-1}, \omega_m)\) in \(\mathcal{L}_r\) satisfy either \(a_r \ge b_r\) for all \(r\) or \(a_r \le b_r\) for all \(r\). Then every smooth projective variety \(X \subset (G/P) \times T\) over \(k\) of pure codimension \(c\) that is set-theoretically cut out by hypersurfaces \(H_r \in |\mathcal{L}_r|\) (\(1 \le r \le c\)) satisfies Deligne\textquotesingle s \(\ell\)-adic weight-monodromy conjecture in every cohomological degree.
+\end{stmt}
+
+In particular, Theorem A applies unconditionally to every smooth set-theoretic complete intersection of hypersurfaces in \(|\mathcal{L}^{\otimes d_r}|\) (\(d_r \ge 1\)) for any ample polarization \(\mathcal{L}\) on \((G/P) \times T\), since the ratio \(a_r/b_r\) is constant across all \(r\). Theorem A is deduced from the following general theorem, which also allows arbitrary disjoint extraneous components in \(Z(s)_{\mathrm{red}}\).
+
+\begin{stmt}{Theorem B}[Zero loci of polynomial Schur-functor bundles]
+Let \(k\) be a \(p\)-adic local field and let \(\ell \neq p\) be a prime. Let \(B\) be a \(k\)-form of a finite product \(\prod_{j=1}^t \operatorname{Gr}(k_j, n_j) \times \prod_{a=1}^u T_a\) of Grassmannians (\(1 \le k_j < n_j\)) and smooth projective toric varieties \(T_a\) of dimensions \(\dim T_a \ge 1\) (\(t, u \ge 0\)), and write \(\mathcal{E}_j \to \operatorname{Gr}(k_j, n_j)\) for the tautological rank-\(k_j\) subbundle over \(\bar k\). Let
+\[\mathcal{F} = \bigoplus_{\nu=1}^s \mathcal{F}_\nu, \qquad \mathcal{F}_\nu = \left(\bigboxtimes_{j=1}^t \mathbb{S}_{\lambda^{(\nu,j)}}(\mathcal{E}_j^*)\right) \boxtimes \left(\bigboxtimes_{a=1}^u \mathcal{L}_{\nu,a}\right)\]
+be a vector bundle over \(k\) such that for each \(\nu \in \{1, \dots, s\}\), each \(\lambda^{(\nu,j)} = (\lambda^{(\nu,j)}_1 \ge \cdots \ge \lambda^{(\nu,j)}_{k_j} \ge 0)\) is a partition of length at most \(k_j\), each \(\mathcal{L}_{\nu,a}\) is ample or trivial on \(T_a\), and either \(\sum_{j=1}^t |\lambda^{(\nu,j)}| \ge 1\) or at least one \(\mathcal{L}_{\nu,a}\) is ample. Let \(s \in H^0(B, \mathcal{F})\) be a global section, and let \(X \subset B\) be any union of connected components of \(Z(s)_{\mathrm{red}}\) that is smooth over \(k\) of pure codimension \(R := \operatorname{rank}(\mathcal{F})\) in \(B\) (with the complementary union \(X' := Z(s)_{\mathrm{red}} \setminus X\) allowed to be arbitrary, possibly singular or of excess dimension; in particular, this holds for any smooth zero locus \(X = Z(s)\) of a regular global section \(s \in H^0(B, \mathcal{F})\)). Then Deligne\textquotesingle s \(\ell\)-adic weight-monodromy conjecture holds for \(H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)\) for every \(i \ge 0\).
+\end{stmt}
+
+\begin{stmt}{Corollary C}[Iconic geometric families]
+Over any \(p\)-adic local field \(k\) and for any prime \(\ell \neq p\), Deligne\textquotesingle s \(\ell\)-adic weight-monodromy conjecture holds in every cohomological degree for:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  every smooth set-theoretic complete intersection of hypersurfaces in \(|\mathcal{L}^{\otimes d_r}|\) (\(d_r \ge 1\)) for any ample polarization \(\mathcal{L}\) on any Grassmannian \(\operatorname{Gr}(d, n)\), symplectic (isotropic or Lagrangian) Grassmannian \(\operatorname{IGr}(d, 2n)\), orthogonal (or spinor) Grassmannian \(\operatorname{OGr}(d, n)\), or arbitrary partial or full classical flag variety \(G/P\) (and more generally any smooth set-theoretic complete intersection satisfying the hypothesis of Theorem A);
+\item
+  every smooth Fano variety \(F_{d-1}(Z) \subset \operatorname{Gr}(d, n)\) of \((d-1)\)-planes contained in a complete intersection \(Z \subset \mathbb{P}^{n-1}\) of hypersurfaces of degrees \(d_1, \dots, d_r \ge 1\), of expected codimension \(\sum_{i=1}^r \binom{d_i + d - 1}{d - 1}\) in \(\operatorname{Gr}(d, n)\);
+\item
+  every smooth Gushel--Mukai variety (both ordinary, \(2 \le \dim X \le 5\), and special, \(2 \le \dim X \le 6\), in the classification of \cite{DK18}) and every smooth Debarre--Voisin fourfold (\cite{DV10}, zero locus of a \(3\)-form in \(H^0(\operatorname{Gr}(6, 10), \bigwedge^3 \mathcal{E}^*)\) of codimension \(20\)).
+\end{enumerate}
+\end{stmt}
+
+\subsection{Strategy of proof}
+
+The key geometric idea is to pull \(X \subset B = \prod_{j=1}^t \operatorname{Gr}(k_j, n_j) \times T\) back along the dominant rational Stiefel--Pl\"ucker frame map from the smooth projective toric variety \(W = \prod_{j=1}^t (\mathbb{P}^{n_j - 1})^{k_j} \times T\) to \(B\). On \(W\), the dual tautological bundle \(\mathcal{E}_j^*\) splits generically into \(\bigoplus_{b=1}^{k_j} \mathcal{O}_{j,b}(1)\), so every polynomial Schur functor \(\mathbb{S}_\lambda(\mathcal{E}_j^*)\) pulls back to a direct sum of toric line bundles, and \(s\) pulls back to \(R = \operatorname{rank}(\mathcal{F})\) sections \(s_1, \dots, s_R\) cutting out a \textbf{singular, possibly excess-dimensional} closed subscheme \(\overline{X} \subset W\).
+
+Three new obstacles arise that are absent from Scholze\textquotesingle s smooth complete-intersection case \cite[{Theorem 9.6}]{Sch12}:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Singularities, excess intersection along the degeneracy locus \(D \subset W\), and extraneous components \(X'\).} When \(R\) exceeds the codimension of the rank-deficiency locus \(D\) (or when \(Z(s)_{\mathrm{red}}\) contains extra components \(X'\)), \(\overline{X}\) acquires excess components, so \(H^{2 d_{\widehat{X}}}(\overline{X})\) is no longer \(1\)-dimensional and \cite[{Lemma 9.9}]{Sch12} does not apply. We pass to the smooth \(\Sigma\)-equivariant projective-bundle resolution \(\mu : \widetilde{W} = \prod_{j=1}^t \mathbb{P}(\mathcal{E}_j)^{k_j} \times T \to W\) (\(\Sigma = \prod_{j=1}^t S_{k_j}\)). A pigeonhole vanishing argument on degenerate strata (Proposition 3.2) proves that the alternating sign eigenspace \(H^*(-, \mathbb{Q}_\ell)^\chi\) vanishes identically on all boundary and excess loci \(\overline{X}_D\), \(E\), \(E'\), and \(Z_E\), while isolating \(H^*(X, \mathbb{Q}_\ell)\) as a direct summand inside \(H^*(\overline{X}, \mathbb{Q}_\ell)^\chi\) via the Vandermonde class \(\Delta = \prod_j \Delta_{k_j}\), whose Gysin self-intersection along \(\pi_B : \widehat{X} \to X\) is \(\prod_j (-1)^{k_j(k_j-1)/2} k_j! \neq 0\), independently of the Chern classes of \(\mathcal{E}_j\) (Proposition 3.3). Extending classes from \(\widehat{X}\) by zero on \(\widehat{X}'\) ensures they restrict to zero on \(Z_{\mathrm{bad}} := Z_E \cup \widehat{X}'\).
+\item
+  \textbf{Comparing cup products across the tilt in the presence of excess components.} We pair \(a \cup b \in H^{2 d_{\widehat{X}}}(\overline{X}_C, \mathbb{Q}_\ell(d_{\widehat{X}}))\) (which is \(\Sigma\)-invariant as the product of two \(\chi\)-alternating classes) with the localized Chern cup product \(\gamma = \prod_{r=1}^R c_1^{Z_1^{(r)}}(\mathcal{M}_r, s_r)\) on an open Huber neighborhood \(\widetilde{U}\) of \(\overline{X}_K^{\mathrm{ad}}\) (\cite[{Theorem 3.6(a)}]{Hub98}, which requires no smoothness of \(\overline{X}\)). A three-step Kummer invariance argument (Proposition 5.4) tilts \(\gamma\) to the cycle class \([Y_{C^\flat}]\) of a \textbf{smooth} complete intersection \(Y \subset W_{F_\rho}\) over a global function field \(F_\rho = \mathbb{F}_q(t^{1/p^\rho})\), constructed via a self-contained characteristic-\(p\) multidegree Bertini theorem (Theorem 4.1). Pulling \(\gamma^{\mathrm{alg}}\) back to \(\widetilde{W}_C\), every excess support class on \(Z_{\mathrm{bad}}\) is annihilated by \(\mu^*(a)|_{Z_{\mathrm{bad}}} = 0\), leaving the nonzero Vandermonde pairing on \(\widehat{X}_C\) and proving injectivity of \(\alpha_i : H^i(X_C, \mathbb{Q}_\ell)(-\delta) \hookrightarrow H^{i+2\delta}(Y_{C^\flat}, \mathbb{Q}_\ell)\) (Theorem 6.1).
+\item
+  \textbf{Transferring weight-monodromy to a subrepresentation.} Unlike a direct summand, an arbitrary subrepresentation of a representation satisfying weight-monodromy need not satisfy weight-monodromy. However, Poincar\'e duality (\cite[{Arcata, VI, Th\'eor\`eme 3.1}]{SGA4h}) and Hard Lefschetz (\cite[{Th\'eor\`eme 4.1.1}]{Del80}) force \(V = H^i(X_C, \overline{\mathbb{Q}}_\ell)(-\delta)\) to be self-dual up to twist \((i + 2\delta)\), so \(N^r|_{V_{w_0 + r}} : V_{w_0 + r} \to V_{w_0 - r}\) is an injection between spaces of equal dimension, hence an isomorphism, and uniqueness of the monodromy filtration concludes the proof (Lemma 2.1).
+\end{enumerate}
+
+To deduce Theorem A from Theorem B, we realize every partial and full classical flag variety \(G/P\) scheme-theoretically as a connected component of the zero locus of a regular section of a bilinear-orthogonality and \(\bigwedge^2 \mathcal{E}^* / \operatorname{Sym}^2 \mathcal{E}^*\) bundle inside a product of Grassmannians (\S{}7.1--7.2); allowing arbitrary extraneous components \(X'\) in Theorem B eliminates any need to control the complementary spinor component in type \(D_m\). Finally, for special smooth Gushel--Mukai varieties (double covers of linear sections of \(\operatorname{Gr}(2, 5)\) branched along quadrics, including all GM sixfolds), we apply the same method on the smooth projective toric \(\mathbb{P}^1\)-bundle \(W' = \operatorname{Proj}_{\mathbb{P}^4 \times \mathbb{P}^4} \operatorname{Sym}^\bullet(\mathcal{O}(1,1) \oplus \mathcal{O})\) equipped with the \textbf{anti-symmetric} \(S_2\)-linearization on \(\mathcal{O}(1, 1)\) (Proposition 7.2).
+
+\section{Weight-monodromy for weight-symmetric subrepresentations}
+
+We state our subrepresentation criterion abstractly so that it applies directly over both mixed-characteristic and equal-characteristic Galois groups (including perfectoid fields \(K\) and finite extensions thereof).
+
+\begin{stmt}{Lemma 2.1}
+Let \(q > 1\) be a power of \(p\), let \(\ell \neq p\), let \(G\) be a group, and let \(W\) be a finite-dimensional \(\overline{\mathbb{Q}}_\ell\)-representation of \(G\) equipped with an element \(\Phi \in G\) and a nilpotent endomorphism \(N \in \operatorname{End}(W)\) satisfying \(N \Phi = q \Phi N\). Assume that \(W\) satisfies weight-monodromy centered at an integer \(w_0\): for every \(r \in \mathbb{Z}\), all eigenvalues of \(\Phi\) on \(\operatorname{gr}^N_r W\) are Weil \(q\)-numbers of weight \(w_0 + r\). Let \(V \subset W\) be a \((\Phi, N)\)-invariant subspace whose \(\Phi\)-eigenvalues are weight-symmetric around \(w_0\), meaning \(\dim V_{w_0 + r} = \dim V_{w_0 - r}\) for all \(r \ge 0\) (where \(V_w\) is the direct sum of generalized \(\Phi\)-eigenspaces of Weil weight \(w\)). Then \(V\) satisfies weight-monodromy centered at \(w_0\): for every \(r \in \mathbb{Z}\), all eigenvalues of \(\Phi\) on \(\operatorname{gr}^N_r V\) are Weil \(q\)-numbers of weight \(w_0 + r\).
+\end{stmt}
+
+\begin{proof}
+Because \(\operatorname{Fil}^N_\bullet W\) is separated and exhaustive and each \(\operatorname{gr}^N_r W\) has all \(\Phi\)-eigenvalues of integer Weil weight \(w_0 + r\), \(W\) decomposes uniquely as \(W = \bigoplus_{w \in \mathbb{Z}} W_w\), where \(W_w\) is the direct sum of all generalized \(\Phi\)-eigenspaces whose eigenvalues are Weil \(q\)-numbers of weight \(w\). From \(\Phi N = q^{-1} N \Phi\) and \(|q^{-1}| = q^{-2/2}\), we have \(N(W_w) \subset W_{w - 2}\).
+
+Since \(\operatorname{Fil}^N_r W\) is \(\Phi\)-stable, \(\operatorname{Fil}^N_r W = \bigoplus_w (\operatorname{Fil}^N_r W \cap W_w)\), so purity of \(\operatorname{gr}^N_r W\) in weight \(w_0 + r\) forces \(\operatorname{Fil}^N_r W \cap W_w = \operatorname{Fil}^N_{r-1} W \cap W_w\) whenever \(w \neq w_0 + r\). By separatedness and exhaustiveness of \(\operatorname{Fil}^N_\bullet W\), induction on \(r\) yields
+\[\operatorname{Fil}^N_r W = \bigoplus_{w \le w_0 + r} W_w \qquad (r \in \mathbb{Z}).\]
+Thus \(\operatorname{gr}^N_r W \cong W_{w_0 + r}\) canonically, and the defining isomorphism \(N^r : \operatorname{gr}^N_r W \xrightarrow{\sim} \operatorname{gr}^N_{-r} W\) says precisely that \(N^r : W_{w_0 + r} \xrightarrow{\sim} W_{w_0 - r}\) is an isomorphism for every \(r \ge 0\).
+
+Now \(V \subset W\) is \(\Phi\)- and \(N\)-stable, so \(V = \bigoplus_{w \in \mathbb{Z}} V_w\) with \(V_w = V \cap W_w\) and \(N(V_w) \subset V_{w-2}\). For every \(r \ge 0\), the restriction \(N^r|_{V_{w_0 + r}} : V_{w_0 + r} \to V_{w_0 - r}\) is the restriction of the injective map \(N^r : W_{w_0 + r} \xrightarrow{\sim} W_{w_0 - r}\), hence is injective. Since \(\dim V_{w_0 + r} = \dim V_{w_0 - r}\) by hypothesis, \(N^r : V_{w_0 + r} \xrightarrow{\sim} V_{w_0 - r}\) is an isomorphism for every \(r \ge 0\). Defining \(F_r V := \bigoplus_{w \le w_0 + r} V_w\) yields a separated, exhaustive, increasing filtration with \(N(F_r V) \subset F_{r-2} V\) and \(N^r : \operatorname{gr}^F_r V = V_{w_0 + r} \xrightarrow{\sim} V_{w_0 - r} = \operatorname{gr}^F_{-r} V\) for all \(r \ge 0\). By uniqueness of the monodromy filtration (\cite[{Definition/Proposition 9.2}]{Sch12}), \(F_r V = \operatorname{Fil}^N_r V\) for all \(r\), so \(\operatorname{gr}^N_r V = V_{w_0 + r}\) is pure of weight \(w_0 + r\).
+\end{proof}
+
+\begin{stmt}{Corollary 2.2}
+Let \(X\) be a smooth projective variety of pure dimension \(d_X\) over a \(p\)-adic local field \(k\), \(\ell \neq p\), \(i \ge 0\), and \(\delta \ge 0\). Then \(V := H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)(-\delta)\) satisfies \(V^\vee \cong V(i + 2\delta)\) as \(G_k\)-representations. Consequently, for any finite extension \(k'/k\) with residue cardinality \(q'\) and any lift \(\Phi \in G_{k'}\) of geometric Frobenius whose eigenvalues on \(V\) are Weil \(q'\)-numbers of integer weights, we have \(\dim V_{w_0 + r} = \dim V_{w_0 - r}\) for \(w_0 = i + 2\delta\) and every \(r \ge 0\).
+\end{stmt}
+
+\begin{proof}
+Let \(\eta = c_1(\mathcal{O}_X(1)) \in H^2(X_{\bar k}, \mathbb{Q}_\ell(1))^{G_k}\) for an ample line bundle \(\mathcal{O}_X(1)\) on \(X/k\). By Poincar\'e duality in arbitrary dimension (\cite[{Arcata, VI, Th\'eor\`eme 3.1, p. 71}]{SGA4h}), whose trace morphism \(\operatorname{Tr} : H^{2 d_X}(X_{\bar k}, \mathbb{Q}_\ell(d_X)) \to \mathbb{Q}_\ell\) is canonical and hence \(G_k\)-equivariant, we have a \(G_k\)-equivariant isomorphism \(H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)^\vee \cong H^{2 d_X - i}(X_{\bar k}, \overline{\mathbb{Q}}_\ell)(d_X)\). By the Hard Lefschetz theorem in characteristic \(0\) (deduced from \cite[{Th\'eor\`eme 4.1.1, p. 217}]{Del80} by spreading \((X, \mathcal{O}_X(1))\) out to a smooth projective family over a finitely generated \(\mathbb{Z}\)-subalgebra of \(k\) and applying smooth and proper base change to a closed fiber of positive characteristic \(\neq \ell\), or equivalently via comparison with singular cohomology over \(\mathbb{C}\)), applying the inverse \((\cup \eta^{d_X - i})^{-1}\) of cupping with \(\eta^{d_X - i}\) for \(i \le d_X\) (and cupping with \(\eta^{i - d_X}\) for \(i > d_X\)) gives a \(G_k\)-equivariant isomorphism \(H^{2 d_X - i}(X_{\bar k}, \overline{\mathbb{Q}}_\ell)(d_X) \cong H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)(i)\). Combining the two and twisting by \((-\delta)\) gives \(V^\vee = H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)^\vee(\delta) \cong H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)(i + \delta) = V(w_0)\) with \(w_0 = i + 2\delta\). If \(\alpha\) is a \(\Phi\)-eigenvalue on \(V\) of weight \(w_0 + r\), then \(\alpha^{-1}\) is a \(\Phi\)-eigenvalue on \(V^\vee\) of weight \(-(w_0 + r)\); since geometric Frobenius acts on \(\mathbb{Q}_\ell(w_0)\) by \((q')^{-w_0}\) (shifting weights by \(-2w_0\)), the isomorphism \(V^\vee \cong V(w_0)\) pairs weight \(-(w_0 + r)\) with weight \(w' - 2w_0\), giving \(w' = w_0 - r\) with equal algebraic multiplicity.
+\end{proof}
+
+\section{Stiefel--Pl\"ucker resolution, pigeonhole vanishing, and Vandermonde self-intersection}
+
+In this section we work over an algebraically closed field \(C\) of characteristic \(0\) (later \(C = \overline{K}^\wedge\)). Let
+\[B = \prod_{j=1}^t \operatorname{Gr}(k_j, V_j) \times T, \qquad T = \prod_{a=1}^u T_a,\]
+where \(V_j = C^{n_j}\), \(1 \le k_j < n_j\), and each \(T_a\) is a smooth projective toric variety with \(\dim T_a \ge 1\). Define the smooth projective toric variety
+\[W := \prod_{j=1}^t (\mathbb{P}(V_j))^{k_j} \times T, \qquad N := \dim W = \sum_{j=1}^t k_j(n_j - 1) + \dim T.\]
+Let \(\Sigma := \prod_{j=1}^t S_{k_j}\) act on \(W\) by permuting the \(k_j\) factors of \((\mathbb{P}(V_j))^{k_j}\) and trivially on \(T\), with product sign character \(\chi := \operatorname{sgn}_1 \boxtimes \cdots \boxtimes \operatorname{sgn}_t : \Sigma \to \{\pm 1\}\). Let \(D_j \subset (\mathbb{P}(V_j))^{k_j}\) be the closed degeneracy locus of tuples \((L_1, \dots, L_{k_j})\) with \(\dim \operatorname{span}(L_1, \dots, L_{k_j}) < k_j\), and set \(D := \bigcup_{j=1}^t \mathrm{pr}_j^{-1}(D_j) \subset W\) (note \(D = \emptyset\) if \(t = 0\) or all \(k_j = 1\)). On \(W \setminus D\), taking spans defines a \(\Sigma\)-invariant smooth surjective morphism \(\psi_0 : W \setminus D \to B\).
+
+Let \(\mathcal{E}_j \to \operatorname{Gr}(k_j, V_j)\) be the tautological rank-\(k_j\) subbundle, and define
+\[\widetilde{W} := \prod_{j=1}^t \mathbb{P}(\mathcal{E}_j)^{k_j} \times T, \qquad \delta := \frac{1}{2} \sum_{j=1}^t k_j(k_j - 1) \in \mathbb{Z}_{\ge 0}.\]
+Then \(\widetilde{W}\) is smooth and projective of dimension \(N\), the bundle projection \(\pi_B : \widetilde{W} \to B\) has fiber \(\prod_{j=1}^t (\mathbb{P}^{k_j - 1})^{k_j}\) of relative dimension \(2\delta\), and the forgetful morphism \(\mu : \widetilde{W} \to W\) is \(\Sigma\)-equivariant and restricts to an isomorphism \(\widetilde{W} \setminus E_{\widetilde{W}} \xrightarrow{\sim} W \setminus D\), where \(E_{\widetilde{W}} := \mu^{-1}(D)\).
+
+\subsection{Pullback of polynomial Schur-functor sections}
+
+Let \(\mathcal{F} = \bigoplus_{\nu=1}^s \mathcal{F}_\nu\) be as in Theorem B, with \(R := \operatorname{rank}(\mathcal{F})\). On \(W\), set \(\mathcal{U}_j := \bigoplus_{b=1}^{k_j} \mathcal{O}_{j,b}(-1)\). Dualizing the canonical bundle map \(\phi_j : \mathcal{U}_j \to V_j \otimes \mathcal{O}_W\) and applying \(\mathbb{S}_\lambda\) yields a \(\Sigma\)-equivariant map
+\[\mathbb{S}_\lambda(\phi_j^*) : \mathbb{S}_\lambda(V_j^*) \otimes \mathcal{O}_W \longrightarrow \mathbb{S}_\lambda(\mathcal{U}_j^*) \;\cong\; \bigoplus_{\tau \in \mathrm{SSYT}(\lambda, k_j)} \mathcal{O}_j(\operatorname{wt}(\tau)),\]
+where \(\mathrm{SSYT}(\lambda, k_j)\) indexes a \(\mathbb{G}_m^{k_j}\)-weight basis of \(\mathbb{S}_\lambda(C^{k_j})\) with weights \(\operatorname{wt}(\tau) \in \mathbb{Z}_{\ge 0}^{k_j}\) of total degree \(|\lambda|\). By the Borel--Weil theorem (\(H^0(\operatorname{Gr}(k_j, V_j), \mathbb{S}_\lambda(\mathcal{E}_j^*)) = \mathbb{S}_\lambda(V_j^*)\)) and K\"unneth, any global section \(s \in H^0(B, \mathcal{F})\) pulls back to a \(\Sigma\)-equivariant global section \(\bar s = (s_1, \dots, s_R)\) of the split toric vector bundle
+\[\overline{\mathcal{F}} = \bigoplus_{\nu=1}^s \left(\bigboxtimes_{j=1}^t \mathbb{S}_{\lambda^{(\nu,j)}}(\mathcal{U}_j^*)\right) \boxtimes \left(\bigboxtimes_{a=1}^u \mathcal{L}_{\nu,a}\right) \;\cong\; \bigoplus_{r=1}^R \mathcal{M}_r,\]
+where each toric line bundle \(\mathcal{M}_r = \big(\bigboxtimes_{j=1}^t \mathcal{O}_j(\alpha^{(r,j)})\big) \boxtimes \big(\bigboxtimes_{a=1}^u \mathcal{L}_{r,a}\big)\) has \(\alpha^{(r,j)} \in \mathbb{Z}_{\ge 0}^{k_j}\), each \(\mathcal{L}_{r,a}\) ample or trivial on \(T_a\), and at least one factor ample.
+
+Now write \(Z(s)_{\mathrm{red}} = X \sqcup X' \subset B\) as in Theorem B, where \(X\) is a union of connected components of \(Z(s)_{\mathrm{red}}\) smooth of pure codimension \(R\) in \(B\), and \(X' := Z(s)_{\mathrm{red}} \setminus X\) is the complementary disjoint closed subscheme (possibly empty, singular, or of excess dimension). If \(X = \emptyset\), Theorem B is vacuous; assume henceforth \(X \neq \emptyset\). Set
+\[\overline{X} := \{s_1 = \cdots = s_R = 0\} \subset W, \qquad \widehat{X} := \pi_B^{-1}(X), \qquad \widehat{X}' := \pi_B^{-1}(X'), \qquad Z := \mu^{-1}(\overline{X}) \subset \widetilde{W},\]
+and write \(\overline{X}_D := \overline{X} \cap D\), \(E := \widehat{X} \cap E_{\widetilde{W}}\), \(E' := \widehat{X}' \cap E_{\widetilde{W}}\), and \(Z_E := Z \cap E_{\widetilde{W}} = \mu^{-1}(\overline{X}_D)\). Note that \(\widehat{X}\) and \(\widehat{X}'\) are disjoint closed subschemes of \(\widetilde{W}\), and \(Z_{\mathrm{red}} = \widehat{X} \cup \widehat{X}' \cup (Z_E)_{\mathrm{red}}\).
+
+\begin{stmt}{Lemma 3.1}
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Over \(W \setminus D\), \(\phi_j\) induces an isomorphism \(\mathcal{U}_j|_{W \setminus D} \xrightarrow{\sim} \psi_0^* \mathcal{E}_j\), so \(\mu\) restricts to an isomorphism \((\widehat{X} \setminus E) \sqcup (\widehat{X}' \setminus E') \xrightarrow{\sim} (\overline{X} \setminus D)_{\mathrm{red}}\). In particular, on \(\widetilde{W} \setminus (Z_E \cup \widehat{X}')\), the \(R\) Cartier divisors \(\{\mu^*(s_r) = 0\}\) intersect set-theoretically in the smooth closed subvariety \(\widehat{X} \setminus E\) of pure codimension \(R\).
+\item
+  \(\overline{X}\) is \(\Sigma\)-invariant. For any \(x = ((L^{(j)}_b), y) \in W(C)\) with \(W^{(j)}_x := \operatorname{span}(L^{(j)}_1, \dots, L^{(j)}_{k_j})\) of dimension \(r_j \in \{1, \dots, k_j\}\), we have \(x \in \overline{X}(C)\) if and only if the restriction of \(s\) to \(\bigoplus_\nu (\bigotimes_j \mathbb{S}_{\lambda^{(\nu,j)}}((W^{(j)}_x)^*)) \otimes \bigotimes_a (\mathcal{L}_{\nu,a})_y\) vanishes.
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Part (1) follows immediately from \(\mathcal{U}_j|_{W \setminus D} \xrightarrow{\sim} \psi_0^* \mathcal{E}_j\) and the disjointness of \(\widehat{X}\) and \(\widehat{X}'\). For (2), the surjection \(\bigoplus_{b=1}^{k_j} L^{(j)}_b \twoheadrightarrow W^{(j)}_x\) admits a linear splitting over the field \(C\), so its dual \((W^{(j)}_x)^* \hookrightarrow \bigoplus_{b=1}^{k_j} (L^{(j)}_b)^*\) is a split injection. Every functor (in particular \(\mathbb{S}_\lambda\)) preserves split injections, and taking tensor products over \(j\) and with the \(1\)-dimensional lines \((\mathcal{L}_{\nu,a})_y\) preserves injectivity. Thus \(\bar s(x) = 0\) if and only if \(s|_{(W^{(1)}_x, \dots, W^{(t)}_x, y)} = 0\). (If \(r_j < \ell(\lambda^{(\nu,j)})\), then \(\mathbb{S}_{\lambda^{(\nu,j)}}((W^{(j)}_x)^*) = 0\) and the \(\nu\)-th condition holds vacuously.) Since permuting \((L^{(j)}_1, \dots, L^{(j)}_{k_j})\) leaves \(W^{(j)}_x\) unchanged, \(\overline{X}\) is \(\Sigma\)-invariant.
+\end{proof}
+
+\subsection{Pigeonhole vanishing on degenerate strata}
+
+Since \(\mathbb{Q}_\ell\) has characteristic \(0\), taking the \(\chi\)-isotypic component \(M^\chi := e_\chi M\) (with \(e_\chi = |\Sigma|^{-1} \sum_{\sigma \in \Sigma} \chi(\sigma) \sigma\)) is an exact functor on \(\mathbb{Q}_\ell[\Sigma]\)-modules. By topological (nilpotent) invariance of \'etale cohomology, \(H^*(Y, \mathbb{Q}_\ell) = H^*(Y_{\mathrm{red}}, \mathbb{Q}_\ell)\) for every scheme \(Y\), so we may evaluate cohomology on reduced induced structures throughout.
+
+\begin{stmt}{Proposition 3.2}[Pigeonhole vanishing]
+We have
+\[H^*(\overline{X}_D, \mathbb{Q}_\ell)^\chi = 0, \qquad H^*(E, \mathbb{Q}_\ell)^\chi = 0, \qquad H^*(E', \mathbb{Q}_\ell)^\chi = 0, \qquad H^*(Z_E, \mathbb{Q}_\ell)^\chi = 0.\]
+\end{stmt}
+
+\begin{proof}
+If \(t = 0\) or \(k_j = 1\) for all \(j\), then \(D = \emptyset\), so all four spaces are empty and the claim is vacuous. Otherwise, we prove by induction on \(|\underline{r}| := \sum_{j=1}^t r_j\) the following general claim: for any rank tuple \(\underline{r} = (r_1, \dots, r_t)\) with \(1 \le r_j \le k_j\) for all \(j\) and \(r_{j_0} < k_{j_0}\) for at least one \(j_0\), and any reduced finite-type \(C\)-scheme \(S\) with trivial \(\Sigma\)-action equipped with a morphism \(S \to \prod_{j=1}^t \operatorname{Gr}(r_j, V_j)\), let \(P(S) := \prod_{j=1}^t \mathbb{P}(\mathcal{E}_{j, r_j}|_S)^{k_j}\) (fiber product taken over \(S\), with \(\Sigma\) permuting the \(k_j\) factors) and let \(U(S) \subset P(S)\) be the open \(\Sigma\)-invariant locus where for every \(j\) the \(k_j\) lines in \(\mathcal{E}_{j, r_j}\) span \(\mathcal{E}_{j, r_j}\). Then \(H^*_c(U(S), \mathbb{Q}_\ell)^\chi = 0\).
+
+\begin{itemize}
+\item
+  \emph{Base case (\(r_1 = \cdots = r_t = 1\), with some \(k_{j_0} \ge 2\)):} Then \(U(S) = P(S) = S\) has trivial \(\Sigma\)-action while \(\chi \neq 1\), so \(H^*_c(U(S), \mathbb{Q}_\ell)^\chi = 0\).
+\item
+  \emph{Inductive step:} For the proper smooth projective bundle \(\theta : P(S) \to S\), we have \(R\theta_! \mathbb{Q}_\ell = R\theta_* \mathbb{Q}_\ell\), so the projective bundle formula in compactly supported cohomology gives \(H^*_c(P(S), \mathbb{Q}_\ell)\) as a direct sum of shifted copies of \(H^*_c(S, \mathbb{Q}_\ell)\) indexed by the monomials \(\prod_{j=1}^t \prod_{b=1}^{k_j} \xi_{j,b}^{a_{j,b}}\) (\(0 \le a_{j,b} \le r_j - 1\)), where \(\Sigma\) acts trivially on \(H^*_c(S, \mathbb{Q}_\ell)\) and permutes \(\xi_{j,1}, \dots, \xi_{j,k_j}\), hence permutes the summands. Since \(r_{j_0} < k_{j_0}\), by the pigeonhole principle, every tuple \((a_{j_0, 1}, \dots, a_{j_0, k_{j_0}}) \in \{0, \dots, r_{j_0} - 1\}^{k_{j_0}}\) has two equal entries \(a_{j_0, b} = a_{j_0, b'}\) (\(b \neq b'\)). The transposition \((b, b') \in S_{k_{j_0}} \le \Sigma\) fixes that monomial, hence acts as the identity on its summand, while satisfying \(\chi((b, b')) = -1\), so \(e_\chi\) annihilates every summand and \(H^*_c(P(S), \mathbb{Q}_\ell)^\chi = 0\).
+
+  Stratify the closed complement \(P(S) \setminus U(S)\) by the strictly smaller rank tuples \(\underline{r}' < \underline{r}\) (\(r'_j = \dim \operatorname{span}(L^{(j)}_1, \dots, L^{(j)}_{k_j}) \le r_j\), with \(|\underline{r}'| < |\underline{r}|\) and still \(r'_{j_0} \le r_{j_0} < k_{j_0}\)). On the reduced \(\underline{r}'\)-stratum, recording the spanned subspaces \(W'^{(j)} \subset \mathcal{E}_{j, r_j}\) identifies the stratum \(\Sigma\)-equivariantly with \(U(S_{\underline{r}'})\) over the \(\Sigma\)-trivial base \(S_{\underline{r}'} := \prod_{j=1}^t \operatorname{Gr}(r'_j, \mathcal{E}_{j, r_j}|_S)\) (fiber product over \(S\)). By the inductive hypothesis, \(H^*_c(U(S_{\underline{r}'}), \mathbb{Q}_\ell)^\chi = 0\) for every \(\underline{r}' < \underline{r}\), so \(H^*_c(P(S) \setminus U(S), \mathbb{Q}_\ell)^\chi = 0\). The localization sequence
+  \[0 = H^{*-1}_c(P(S) \setminus U(S), \mathbb{Q}_\ell)^\chi \longrightarrow H^*_c(U(S), \mathbb{Q}_\ell)^\chi \longrightarrow H^*_c(P(S), \mathbb{Q}_\ell)^\chi = 0\]
+  yields \(H^*_c(U(S), \mathbb{Q}_\ell)^\chi = 0\).
+\end{itemize}
+
+Finally, stratify the reduced subschemes of the proper schemes \(\overline{X}_D\), \(E\), \(E'\), and \(Z_E\) by the rank tuple \(\underline{r}\) of the spanned subspaces \(W^{(j)}_x\) (where at least one \(j_0\) satisfies \(r_{j_0} < k_{j_0}\)). By Lemma 3.1(2), the reduced \(\underline{r}\)-stratum is \(\Sigma\)-equivariantly isomorphic to \(U(S_{\underline{r}})\) over the \(\Sigma\)-trivial reduced base:
+
+\begin{itemize}
+\tightlist
+\item
+  \(S_{\underline{r}} = B_{\underline{r}} := \{((W^{(j)}), y) \in \prod_j \operatorname{Gr}(r_j, V_j) \times T : s|_{((W^{(j)}), y)} = 0\}_{\mathrm{red}}\) for \(\overline{X}_D\);
+\item
+  \(S_{\underline{r}} = \{((V^{(j)}), (W^{(j)}), y) : ((V^{(j)}), y) \in X, \, W^{(j)} \subset V^{(j)}\}_{\mathrm{red}}\) for \(E\);
+\item
+  \(S_{\underline{r}} = \{((V^{(j)}), (W^{(j)}), y) : ((V^{(j)}), y) \in X', \, W^{(j)} \subset V^{(j)}\}_{\mathrm{red}}\) for \(E'\);
+\item
+  \(S_{\underline{r}} = \{((V^{(j)}), (W^{(j)}), y) : ((W^{(j)}), y) \in B_{\underline{r}}, \, W^{(j)} \subset V^{(j)}\}_{\mathrm{red}}\) for \(Z_E\).
+\end{itemize}
+
+Notice that no smoothness assumption on \(X'\) is used anywhere. Since every reduced stratum has \(H^*_c(-, \mathbb{Q}_\ell)^\chi = 0\), nilpotent invariance and the localization exact sequence yield \(H^*(\overline{X}_D, \mathbb{Q}_\ell)^\chi = H^*(E, \mathbb{Q}_\ell)^\chi = H^*(E', \mathbb{Q}_\ell)^\chi = H^*(Z_E, \mathbb{Q}_\ell)^\chi = 0\).
+\end{proof}
+
+\subsection{\texorpdfstring{Vandermonde isolation, zero extension off \texorpdfstring{\(X\)}{X}, and fiber self-intersection}{Vandermonde isolation, zero extension off X, and fiber self-intersection}}
+
+\begin{stmt}{Proposition 3.3}
+Let \(\xi_{j,b} := c_1(\mathcal{O}_{j,b}(1)) \in H^2(\widetilde{W}, \mathbb{Q}_\ell(1))\) and define the Vandermonde class
+\[\Delta := \prod_{j=1}^t \Delta_{k_j} \;\in\; H^{2\delta}(\widetilde{W}, \mathbb{Q}_\ell(\delta))^\chi, \qquad \Delta_{k_j} := \prod_{1 \le a < b \le k_j} (\xi_{j,a} - \xi_{j,b})\]
+(with \(\Delta := 1\) if \(t = 0\) or all \(k_j = 1\)). Set \(Z_{\mathrm{bad}} := Z_E \cup \widehat{X}' \subset Z\). Then:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For every \(i \ge 0\) and \(n \in \mathbb{Z}\), the map \(a_0 \mapsto \pi_B^*(a_0) \cup \Delta\) is an isomorphism \(H^i(X, \mathbb{Q}_\ell(n)) \xrightarrow{\sim} H^{i + 2\delta}(\widehat{X}, \mathbb{Q}_\ell(n + \delta))^\chi\) (equivalently \(H^i(X, \mathbb{Q}_\ell)(-\delta) \xrightarrow{\sim} H^{i + 2\delta}(\widehat{X}, \mathbb{Q}_\ell)^\chi\) when \(n = -\delta\)).
+\item
+  The pullback map \(H^*(\overline{X}, \mathbb{Q}_\ell(n))^\chi \xrightarrow{\sim} H^*(\widehat{X}, \mathbb{Q}_\ell(n))^\chi \oplus H^*(\widehat{X}', \mathbb{Q}_\ell(n))^\chi\) induced by \(\mu|_{\widehat{X} \sqcup \widehat{X}'}\) is an isomorphism. Defining \(\Psi_{i, n} : H^i(X, \mathbb{Q}_\ell(n)) \hookrightarrow H^{i + 2\delta}(\overline{X}, \mathbb{Q}_\ell(n + \delta))^\chi\) as the unique lift of \((\pi_B^*(a_0) \cup \Delta, \, 0)\), every class \(a \in \operatorname{im}(\Psi_{i, n})\) satisfies \(\mu^*(a)|_{Z_{\mathrm{bad}}} = 0\) in \(H^{i + 2\delta}(Z_{\mathrm{bad}}, \mathbb{Q}_\ell(n + \delta))\).
+\item
+  Under the Gysin pushforward \((\pi_B)_* : H^{* + 4\delta}(\widehat{X}, \mathbb{Q}_\ell(2\delta)) \to H^*(X, \mathbb{Q}_\ell)\), we have
+  \[(\pi_B)_*(\Delta^2) \;=\; \prod_{j=1}^t \big((-1)^{k_j(k_j - 1)/2} k_j!\big) \;\in\; H^0(X, \mathbb{Q}_\ell) \setminus \{0\}.\]
+  Consequently, for any connected component \(X_\alpha\) of \(X\) of dimension \(d_X\) and any \(a_0 \in H^i(X_\alpha, \mathbb{Q}_\ell)\), \(b_0 \in H^{2 d_X - i}(X_\alpha, \mathbb{Q}_\ell(d_X))\),
+  \[\int_{\widehat{X}_\alpha} (\pi_B^*(a_0) \cup \Delta) \cup (\pi_B^*(b_0) \cup \Delta) \;=\; \left(\prod_{j=1}^t (-1)^{k_j(k_j - 1)/2} k_j!\right) \int_{X_\alpha} a_0 \cup b_0 \;\in\; \mathbb{Q}_\ell.\]
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  By the projective bundle formula for \(\pi_B : \widehat{X} = \prod_{j=1}^t \mathbb{P}(\mathcal{E}_j|_X)^{k_j} \to X\), \(H^*(\widehat{X}, \mathbb{Q}_\ell(n + \delta))\) is a free module over \(H^*(X, \mathbb{Q}_\ell(n))\) (up to degree and twist shifts) with basis \(\prod_{j,b} \xi_{j,b}^{a_{j,b}}\) (\(0 \le a_{j,b} \le k_j - 1\)). A basis monomial survives under \(e_\chi\) if and only if for each \(j\) the exponents \((a_{j,1}, \dots, a_{j,k_j})\) are a permutation of \((0, 1, \dots, k_j - 1)\), forming a single \(\Sigma\)-orbit whose \(\chi\)-antisymmetrization is \(\pm \Delta \in H^{2\delta}(\widehat{X}, \mathbb{Q}_\ell(\delta))^\chi\).
+\item
+  Because \(\mu\) restricts to an isomorphism \((\widehat{X} \setminus E) \sqcup (\widehat{X}' \setminus E') \xrightarrow{\sim} (\overline{X} \setminus \overline{X}_D)_{\mathrm{red}}\) (Lemma 3.1(1)), nilpotent invariance and the excision sequence for the closed pairs \((\overline{X}_{\mathrm{red}}, (\overline{X}_D)_{\mathrm{red}})\) and \((\widehat{X} \sqcup \widehat{X}', E \sqcup E')\) yield the proper-descent exact sequence
+  \[\cdots \to H^{*-1}(E \sqcup E') \to H^*(\overline{X}) \to H^*(\widehat{X}) \oplus H^*(\widehat{X}') \oplus H^*(\overline{X}_D) \to H^*(E \sqcup E') \to \cdots\]
+  (with \(\mathbb{Q}_\ell(n)\) coefficients). Applying the exact functor \((-)^\chi\) and Proposition 3.2 (\(H^*(E)^\chi = H^*(E')^\chi = H^*(\overline{X}_D)^\chi = 0\)) yields the isomorphism \(H^*(\overline{X}, \mathbb{Q}_\ell(n))^\chi \xrightarrow{\sim} H^*(\widehat{X}, \mathbb{Q}_\ell(n))^\chi \oplus H^*(\widehat{X}', \mathbb{Q}_\ell(n))^\chi\).
+  Applying the Mayer--Vietoris exact sequence to the union of closed subschemes \(Z_{\mathrm{bad}} = Z_E \cup \widehat{X}'\) (whose intersection is \((Z_E \cap \widehat{X}')_{\mathrm{red}} = E'_{\mathrm{red}}\)) and taking \((-)^\chi\) gives
+  \[\underbrace{H^{*-1}(E')^\chi}_{=\, 0} \longrightarrow H^*(Z_{\mathrm{bad}})^\chi \longrightarrow \underbrace{H^*(Z_E)^\chi}_{=\, 0} \oplus H^*(\widehat{X}')^\chi \longrightarrow \underbrace{H^*(E')^\chi}_{=\, 0}.\]
+  Hence \(H^*(Z_{\mathrm{bad}}, \mathbb{Q}_\ell(n + \delta))^\chi \xrightarrow{\sim} H^*(\widehat{X}', \mathbb{Q}_\ell(n + \delta))^\chi\) is an isomorphism. For \(a = \Psi_{i, n}(a_0) \in H^{i+2\delta}(\overline{X}, \mathbb{Q}_\ell(n + \delta))^\chi\), we have \(\mu^*(a)|_{\widehat{X}'} = 0\) by definition, and therefore \(\mu^*(a)|_{Z_{\mathrm{bad}}} = 0\).
+\item
+  Since \(\pi_B : \widehat{X} \to X\) is the fiber product over \(X\) of the \(\mathbb{P}^{k_j - 1}\)-bundles \(\pi_{j,b} : \mathbb{P}(\mathcal{E}_j|_X) \to X\), the Gysin pushforward is multiplicative across factors: \((\pi_B)_*(\prod_{j,b} \xi_{j,b}^{m_{j,b}}) = \prod_{j,b} (\pi_{j,b})_*(\xi_{j,b}^{m_{j,b}})\). For each factor, \((\pi_{j,b})_*(\xi_{j,b}^m) = 0\) for \(0 \le m < k_j - 1\) by degree reasons and \((\pi_{j,b})_*(\xi_{j,b}^{k_j - 1}) = 1\). Every monomial \(\prod_{b=1}^{k_j} \xi_{j,b}^{m_{j,b}}\) in \(\Delta_{k_j}^2\) has \(\sum_{b=1}^{k_j} m_{j,b} = k_j(k_j - 1)\); hence if some \(m_{j,b} > k_j - 1\), then another \(m_{j,b'} < k_j - 1\) and the pushforward vanishes identically, independently of the Chern classes of \(\mathcal{E}_j\). The only surviving monomials have \(m_{j,1} = \cdots = m_{j,k_j} = k_j - 1\). Expanding \(\Delta_{k_j} = (-1)^{k_j(k_j - 1)/2} \sum_{\tau \in S_{k_j}} \operatorname{sgn}(\tau) \prod_b \xi_{j,b}^{\tau(b)-1}\) (whose prefactor squares to \(+1\)), each \(\tau \in S_{k_j}\) pairs uniquely with \(\sigma = w_0 \circ \tau\) (where \(w_0(b) = k_j + 1 - b\) has sign \((-1)^{k_j(k_j - 1)/2}\)), yielding \((\pi_{B,j})_*(\Delta_{k_j}^2) = (-1)^{k_j(k_j - 1)/2} k_j!\) for the projection \(\pi_{B,j}\) along the \(k_j\) factors \(\mathbb{P}(\mathcal{E}_j|_X)\) of block \(j\) alone. Multiplying over \(j = 1, \dots, t\) gives \((\pi_B)_*(\Delta^2) = \prod_{j=1}^t (-1)^{k_j(k_j - 1)/2} k_j!\), and applying the projection formula proves (3). \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{\texorpdfstring{Characteristic-\texorpdfstring{\(p\)}{p} multidegree Bertini smoothness}{Characteristic-p multidegree Bertini smoothness}}
+
+Write \(W = \prod_{v \in \mathcal{I}} M_v\), where \(\mathcal{I}\) indexes the \(\sum_{j=1}^t k_j\) projective spaces \(\mathbb{P}^{n_j - 1}\) and the \(u\) smooth projective toric varieties \(T_1, \dots, T_u\) (all of dimensions \(d_v \ge 1\)). Each line bundle \(\mathcal{M}_r\) (\(1 \le r \le R\)) on \(W\) has the form \(\bigboxtimes_{v \in \mathcal{I}} \mathcal{L}_{r,v}\), where each \(\mathcal{L}_{r,v}\) is ample or trivial on \(M_v\) and the active set \(A(r) := \{v \in \mathcal{I} : \mathcal{L}_{r,v} \text{ is ample}\}\) is nonempty. For \(\kappa \gg 0\), \(\mathcal{N}_{r,v} := \mathcal{L}_{r,v}^{\otimes p^\kappa}\) is very ample on \(M_v\) for every \(v \in A(r)\).
+
+\begin{stmt}{Theorem 4.1}[Multidegree Bertini smoothness in arbitrary characteristic]
+Let \(F\) be an infinite field (of any characteristic) with algebraic closure \(\bar F\). Let \(W = \prod_{v \in \mathcal{I}} M_v\) be a finite product of smooth projective geometrically irreducible varieties over \(F\) of dimensions \(d_v \ge 1\), and let \(\mathcal{N}_r = \bigboxtimes_{v \in \mathcal{I}} \mathcal{N}_{r,v}\) (\(1 \le r \le R\)) be line bundles on \(W\) such that each \(\mathcal{N}_{r,v}\) is very ample or trivial on \(M_v\) and \(A(r) = \{v \in \mathcal{I} : \mathcal{N}_{r,v} \text{ is very ample}\}\) is nonempty. Then in the affine parameter space \(V := \prod_{r=1}^R H^0(W, \mathcal{N}_r)\), there is a nonempty Zariski-open subset \(\Omega \subset V\) defined over \(F\) such that for every \((\tilde h_1, \dots, \tilde h_R) \in \Omega(F)\), the closed subscheme \(Y = \{\tilde h_1 = \cdots = \tilde h_R = 0\} \subset W_F\) is smooth over \(F\) of pure codimension \(R\) (empty if \(R > \dim W\)).
+\end{stmt}
+
+\begin{proof}
+Let \(B_{\mathrm{sing}} \subset V_{\bar F}\) be the image of the closed incidence locus \(\mathcal{Z} \subset W_{\bar F} \times V_{\bar F}\) of pairs \((x, \tilde h)\) where \(\tilde h_r(x) = 0\) for all \(r\) and \(d\tilde h_1(x), \dots, d\tilde h_R(x)\) are linearly dependent in \(\Omega^1_{W_{\bar F}, x}\) (locally trivializing each \(\mathcal{N}_r\) at \(x\)). Since \(W\) is proper, \(B_{\mathrm{sing}}\) is closed; it suffices to prove \(\dim B_{\mathrm{sing}} < \dim V\).
+
+If \((x, \tilde h) \in \mathcal{Z}\), choose \(\lambda = (\lambda_1, \dots, \lambda_R) \in \bar F^R \setminus \{0\}\) with \(\sum_{r=1}^R \lambda_r d\tilde h_r(x) = 0\), and let \(S := \{r : \lambda_r \neq 0\} \neq \emptyset\). Set \(A(S) := \bigcup_{r \in S} A(r) \subset \mathcal{I}\), \(W_{A(S)} := \prod_{v \in A(S)} M_v\), and \(D(S) := \dim W_{A(S)} = \sum_{v \in A(S)} d_v \ge 1\). For each \(r \in S\), \(\mathcal{N}_r\) is pulled back from the very ample line bundle \(\mathcal{N}_r^\circ := \bigboxtimes_{v \in A(r)} \mathcal{N}_{r,v}\) on \(W_{A(r)}\), so \(H^0(W, \mathcal{N}_r) = H^0(W_{A(r)}, \mathcal{N}_r^\circ)\), and the conditions \(\tilde h_r(x) = 0\) (\(r \in S\)) and \(\sum_{r \in S} \lambda_r d\tilde h_r(x) = 0\) depend only on the projection \(x_S \in W_{A(S)}(\bar F)\) and \((\tilde h_r)_{r \in S} \in V_S := \prod_{r \in S} H^0(W, \mathcal{N}_r)\).
+
+Because \(\mathcal{N}_r^\circ\) is very ample on \(W_{A(r)}\) (the Segre product of closed immersions is a closed immersion), its \(1\)-jet evaluation map \(H^0(W_{A(r)}, \mathcal{N}_r^\circ) \to \bar F \oplus \bigoplus_{v \in A(r)} \Omega^1_{M_v, x_v}\) at \(x_{A(r)}\) is surjective in every characteristic. Fix \(x_S \in W_{A(S)}(\bar F)\) and \([\lambda] \in (\bar F^\times)^S / \bar F^\times\), and consider the linear map
+\[J_{S, x_S, \lambda} : V_S \longrightarrow \bar F^S \oplus \bigoplus_{v \in A(S)} \Omega^1_{M_v, x_v}, \qquad (\tilde h_r)_{r \in S} \longmapsto \left((\tilde h_r(x_S))_{r \in S}, \; \sum_{r \in S} \lambda_r d\tilde h_r(x_S)\right).\]
+By \(1\)-jet surjectivity on each \(r \in S\) independently, we can prescribe \((\tilde h_r(x_S))_{r \in S}\) arbitrarily with zero differentials. Likewise, for each \(v \in A(S)\), choosing \(r_v \in S\) with \(v \in A(r_v)\) and using \(\lambda_{r_v} \neq 0\), \(1\)-jet surjectivity for \(r_v\) lets us prescribe \(d_v \tilde h_{r_v}(x_S) \in \Omega^1_{M_v, x_v}\) arbitrarily while keeping \(\tilde h_{r_v}(x_S) = 0\) and \(d_w \tilde h_{r_v}(x_S) = 0\) for all \(w \neq v\). Thus \(J_{S, x_S, \lambda}\) is surjective, so its kernel has codimension \(|S| + D(S)\) in \(V_S\). Letting \((x_S, [\lambda])\) vary over \(W_{A(S)} \times ((\bar F^\times)^S / \bar F^\times)\), the incidence locus for \(S\) has dimension
+\[D(S) + (|S| - 1) + \big(\dim V_S - |S| - D(S)\big) \;=\; \dim V_S - 1 \;<\; \dim V_S.\]
+Taking the union over all \(2^R - 1\) nonempty subsets \(S\) yields \(\dim B_{\mathrm{sing}} \le \dim V - 1 < \dim V\).
+\end{proof}
+
+\begin{stmt}{Corollary 4.2}
+If \(F_\rho = \mathbb{F}_q(t^{1/p^\rho})\) is a global function field equipped with the \(t\)-adic valuation, then for any \((h_1, \dots, h_R) \in V(F_\rho)\) and any \(\delta_2 > 0\), there exists \((\tilde h_1, \dots, \tilde h_R) \in V(F_\rho)\) such that \(\|\tilde h_r - h_r\| \le \delta_2\) on \(W_{K^\flat}^{\mathrm{ad}}\) for all \(r\) and \(Y = \{\tilde h_1 = \cdots = \tilde h_R = 0\} \subset W_{F_\rho}\) is smooth over \(F_\rho\) of pure codimension \(R\).
+\end{stmt}
+
+\begin{proof}
+Every nonempty \(t\)-adic open ball around \((h_1, \dots, h_R)\) in \(V(F_\rho)\) contains infinite product grids over \(F_\rho\), hence is Zariski-dense in \(V\) and intersects \(\Omega(F_\rho)\).
+\end{proof}
+
+\section{Localized Chern classes and three-step Kummer invariance across the tilt}
+
+Let \(k\) have uniformizer \(\varpi\) and residue field \(\mathbb{F}_q\), let \(K = k(\varpi^{1/p^\infty})^\wedge\), \(K^\flat = \mathbb{F}_q((t^{1/p^\infty}))^\wedge\) (\(t = \varpi^\flat\)), \(C = \overline{K}^\wedge\), and \(C^\flat = (\overline{K^\flat})^\wedge\) (\cite[{\S{}9, p. 309}]{Sch12}). On the tautological toric model of \(W\) over \(\mathcal{O}_k\), each toric line bundle \(\mathcal{M}_r = \mathcal{O}(D_r)\) carries a canonical integral norm \(\|\cdot\|\) (\cite[{p. 306}]{Sch12}). Scaling each \(s_r\) by a power of \(\varpi\), we assume \(s_r \in H^0(W_{\mathcal{O}_k}, \mathcal{M}_r)\).
+
+By Huber\textquotesingle s tubular neighborhood theorem (\cite[{Theorem 3.6(a)}]{Hub98}, which applies to any Zariski-closed subspace \(\overline{X}_K^{\mathrm{ad}}\) of a smooth rigid/adic space over a characteristic-\(0\) non-archimedean field without smoothness hypothesis on \(\overline{X}\); see \cite[{Proof of Theorem 9.6, p. 309}]{Sch12} and \cite[{\S{}1.4 and Remark 4.3}]{BKV25}), there exists an open neighborhood \(\widetilde{U} \subset W_K^{\mathrm{ad}}\) of \(\overline{X}_K^{\mathrm{ad}}\) (defined over \(K\), hence \(G_K\)-stable) such that for every integer \(\nu \ge 1\) and \(i \ge 0\),
+\[H^i(\widetilde{U}_C, \mathbb{Z}/\ell^\nu\mathbb{Z}) \xrightarrow{\;\sim\;} H^i(\overline{X}_C^{\mathrm{ad}}, \mathbb{Z}/\ell^\nu\mathbb{Z}) \;\cong\; H^i(\overline{X}_C, \mathbb{Z}/\ell^\nu\mathbb{Z})\]
+(using \cite[{Theorem 3.8.1}]{Hub96} = \cite[{Theorem 9.7}]{Sch12} and induction on \(\nu\) via the five lemma).
+
+\begin{stmt}{Lemma 5.1}
+There exists an integer \(a \ge 1\) such that, setting \(\epsilon := |\varpi|^a\),
+\[T_r := \{x \in W_K^{\mathrm{ad}} : \|s_r(x)\| \ge \epsilon\}, \qquad Z_1^{(r)} := W_K^{\mathrm{ad}} \setminus T_r = \{x \in W_K^{\mathrm{ad}} : \|s_r(x)\| < \epsilon\},\]
+each \(T_r\) is quasi-compact open in \(W_K^{\mathrm{ad}}\), each \(Z_1^{(r)}\) is closed, and \(Z_1 := \bigcap_{r=1}^R Z_1^{(r)}\) satisfies \(\overline{X}_K^{\mathrm{ad}} \subset Z_1 \subset \widetilde{U}\).
+\end{stmt}
+
+\begin{proof}
+On each toric affinoid chart \(U_\sigma^{\mathrm{ad}}\), \(\{\|s_r\| \ge |\varpi|^a\}\) is a rational open subset, so \(T_r\) is quasi-compact open and \(Z_1^{(r)}\) is closed. Since \(W_K^{\mathrm{ad}}\) is spectral, the closed complement \(W_K^{\mathrm{ad}} \setminus \widetilde{U}\) is quasi-compact. At every analytic point \(x \in W_K^{\mathrm{ad}} \setminus \widetilde{U}\), continuity of the valuation on an adic space over \(\operatorname{Spa}(K, \mathcal{O}_K)\) implies that \(|\varpi(x)|\) is cofinal in the value group \(\Gamma_x\); since \(x \notin \overline{X}_K^{\mathrm{ad}}\), we have \(\|s_r(x)\| > 0\) for some \(r\), hence \(\|s_r(x)\| \ge |\varpi|^a\) for some integer \(a \ge 1\). By quasi-compactness, a single \(a \ge 1\) covers \(W_K^{\mathrm{ad}} \setminus \widetilde{U} \subset \bigcup_{r=1}^R T_r\), and taking complements gives \(\overline{X}_K^{\mathrm{ad}} \subset Z_1 \subset \widetilde{U}\).
+\end{proof}
+
+\subsection{\texorpdfstring{Relative Kummer classes, binomial \texorpdfstring{\(\ell^\nu\)}{l^nu}-th roots, and Kummer tilting}{Relative Kummer classes, binomial \textbackslash ell\^{}\textbackslash nu-th roots, and Kummer tilting}}
+
+Fix \(\nu \ge 1\) and \(\Lambda_\nu := \mathbb{Z}/\ell^\nu\mathbb{Z}\). On the \'etale site of any adic or perfectoid space \(S\) over a complete non-archimedean field of residue characteristic \(p \neq \ell\), the Kummer sequence \(1 \to \mu_{\ell^\nu} \to \mathcal{O}_S^\times \xrightarrow{(\cdot)^{\ell^\nu}} \mathcal{O}_S^\times \to 1\) is exact. For an open subset \(T \subset S\) with closed complement \(A = S \setminus T\), any pair \((\mathcal{L}, s)\) with \(s \in H^0(S, \mathcal{L})\) nowhere vanishing on \(T\) defines a class \([\mathcal{L}, s|_T] \in H^1_A(S, \mathcal{O}_S^\times)\) and hence a localized first Chern class
+\[c_1^A(\mathcal{L}, s) := \delta_A([\mathcal{L}, s|_T]) \;\in\; H^2_A(S, \mu_{\ell^\nu}),\]
+which coincides directly with the localized divisor cycle class of \cite[{Cycle, D\'ef. 2.1.2, p. 138}]{SGA4h} and \cite[{Cycle, Lemme 2.3.6, p. 147}]{SGA4h} on algebraic varieties. From the long exact cohomology-with-supports sequence of the Kummer sequence, \(c_1^A\) satisfies:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Power rule:} \(c_1^A(\mathcal{L}^{\otimes d}, s^d) = d \cdot c_1^A(\mathcal{L}, s)\) for every \(d \ge 1\);
+\item
+  \textbf{Ratio invariance:} if \(s, s' \in H^0(S, \mathcal{L})\) are both nowhere vanishing on \(T\) and \(u := s'/s \in H^0(T, \mathcal{O}_T^\times)\) admits an \(\ell^\nu\)-th root in \(H^0(T, \mathcal{O}_T^\times)\), then \(c_1^A(\mathcal{L}, s') = c_1^A(\mathcal{L}, s)\) in \(H^2_A(S, \mu_{\ell^\nu})\).
+\end{itemize}
+
+\begin{stmt}{Lemma 5.2}
+Let \(T\) be an adic or perfectoid space over an algebraically closed non-archimedean field \(E\) of residue characteristic \(p \neq \ell\) (in characteristic \(0\) or \(p\)) with pseudo-uniformizer \(\varpi_E\), and let \(u \in H^0(T, \mathcal{O}_T^\times)\) satisfy \(|u(x) - 1| \le |\varpi_E|^\eta\) on \(T\) for some \(\eta \in \mathbb{Q}_{>0}\). Then for every \(\nu \ge 1\), there exists a unique \(v \in H^0(T, \mathcal{O}_T^\times)\) with \(|v(x) - 1| \le |\varpi_E|^\eta\) and \(v^{\ell^\nu} = u\).
+\end{stmt}
+
+\begin{proof}
+On every affinoid (or affinoid perfectoid) open \(U = \operatorname{Spa}(A, A^+) \subset T\), \(w := u - 1 \in \varpi_E^\eta A^+\). Since \(\ell \neq p\), the binomial coefficients \(\binom{1/\ell^\nu}{j}\) lie in \(\mathbb{Z}_{(p)}\), hence define elements of \(E^\circ\) in both characteristic \(0\) and characteristic \(p\). Thus \(v_U := \sum_{j=0}^\infty \binom{1/\ell^\nu}{j} w^j\) converges in \(1 + \varpi_E^\eta A^+ \subset A^\times\) with \(v_U^{\ell^\nu} = u|_U\). If \(v_1, v_2 \in 1 + \varpi_E^\eta A^+\) have \(v_1^{\ell^\nu} = v_2^{\ell^\nu}\), then \(\zeta := v_1/v_2 \in 1 + \varpi_E^\eta A^+\) satisfies \(0 = \zeta^{\ell^\nu} - 1 = (\zeta - 1)(\ell^\nu + z)\) with \(z \in \varpi_E^\eta A^+\); since \(\ell^\nu + z \in (A^+)^\times\), \(\zeta = 1\). By uniqueness, the local roots glue to \(v \in H^0(T, \mathcal{O}_T^\times)\).
+\end{proof}
+
+\begin{stmt}{Lemma 5.3}[Tilting of localized Kummer classes for toric line bundles]
+Let \(\mathcal{W} = W_C^{\mathrm{perf}}\) with tilt \(\mathcal{W}^\flat = W_{C^\flat}^{\mathrm{perf}}\), and let \(A \subset \mathcal{W}\) be a closed subset with open complement \(T = \mathcal{W} \setminus A\), corresponding to \(A^\flat \subset \mathcal{W}^\flat\) and \(T^\flat = \mathcal{W}^\flat \setminus A^\flat\) under the tilting equivalence of \'etale topoi \(\mathcal{W}_{\text{\'et}} \simeq \mathcal{W}^\flat_{\text{\'et}}\) (\cite[{Theorem 7.12 and Theorem 8.5}]{Sch12}). Let \(\mathcal{O}(D)\) be a toric line bundle on \(\mathcal{W}\) (with tilt \(\mathcal{O}(D)^\flat\) on \(\mathcal{W}^\flat\)) and let \(g \in H^0(\mathcal{W}^\flat, \mathcal{O}(D)^\flat)\) be nowhere vanishing on \(T^\flat\) (so \(g^\sharp \in H^0(\mathcal{W}, \mathcal{O}(D))\) is nowhere vanishing on \(T\)). Then for every \(\nu \ge 1\), the tilting isomorphism \(H^2_A(\mathcal{W}, \mu_{\ell^\nu}) \xrightarrow{\sim} H^2_{A^\flat}(\mathcal{W}^\flat, \mu_{\ell^\nu})\) sends \(c_1^A(\mathcal{O}(D), g^\sharp)\) to \(c_1^{A^\flat}(\mathcal{O}(D)^\flat, g)\).
+\end{stmt}
+
+\begin{proof}
+On every object \(U \to \mathcal{W}\) of \(\mathcal{W}_{\text{\'et}}\) (corresponding to \(U^\flat \to \mathcal{W}^\flat\) in \(\mathcal{W}^\flat_{\text{\'et}}\) by \cite[{Theorem 7.12}]{Sch12}), the multiplicative sharp map \(\sharp : \mathcal{O}_{\mathcal{W}^\flat}^\times(U^\flat) \to \mathcal{O}_{\mathcal{W}}^\times(U)\) is functorial and defines a morphism of \'etale sheaves \(\sharp : \mathcal{O}_{\mathcal{W}^\flat}^\times \to \mathcal{O}_{\mathcal{W}}^\times\) on \(\mathcal{W}_{\text{\'et}} \simeq \mathcal{W}^\flat_{\text{\'et}}\). Since \(\sharp\) is multiplicative, it yields a morphism of Kummer exact sequences:
+\[\begin{array}{ccccccccc}
+1 & \to & \mu_{\ell^\nu, \mathcal{W}^\flat} & \to & \mathcal{O}_{\mathcal{W}^\flat}^\times & \xrightarrow{(\cdot)^{\ell^\nu}} & \mathcal{O}_{\mathcal{W}^\flat}^\times & \to & 1 \\
+& & \downarrow \sharp_{\mu} & & \downarrow \sharp & & \downarrow \sharp & & \\
+1 & \to & \mu_{\ell^\nu, \mathcal{W}} & \to & \mathcal{O}_{\mathcal{W}}^\times & \xrightarrow{(\cdot)^{\ell^\nu}} & \mathcal{O}_{\mathcal{W}}^\times & \to & 1.
+\end{array}\]
+On every perfectoid ring \(R\), an element \(x = (x_0, x_1, \dots) \in \varprojlim_{z \mapsto z^p} R = R^\flat\) lies in \(\ker(\sharp : (R^\flat)^\times \to R^\times)\) if and only if \(x_0 = 1\), hence \(x_n^{p^n} = 1\) for every \(n \ge 0\); if also \(x^{\ell^\nu} = 1\), then \(\gcd(p^n, \ell^\nu) = 1\) forces \(x_n = 1\) for all \(n\), so \(\sharp_\mu\) is injective. Conversely, every \(\zeta \in \mu_{\ell^\nu}(R)\) admits the unique compatible \(p\)-power root system \((\zeta^{p^{-n} \bmod \ell^\nu})_{n \ge 0} \in \mu_{\ell^\nu}(R^\flat)\). Thus \(\sharp_\mu : \mu_{\ell^\nu, \mathcal{W}^\flat} \xrightarrow{\sim} \mu_{\ell^\nu, \mathcal{W}}\) is an isomorphism of \'etale sheaves. Throughout the sequel, we identify the Tate twists \(\Lambda_\nu(1) = \mu_{\ell^\nu}\) over \(C\) and \(C^\flat\), equivariantly for \(G_K \cong G_{K^\flat}\), via \(\sharp_\mu\). On the standard toric affinoid cover \(\{U_\sigma^{\mathrm{perf}}\}\) of \(\mathcal{W}\), the transition cocycles of \(\mathcal{O}(D)\) are monomials \(\chi^{u_{\sigma\tau}}\), which satisfy \((\chi^{u_{\sigma\tau}})^\sharp = \chi^{u_{\sigma\tau}}\), and the local expressions \(g_\sigma \in \mathcal{O}^\times(U_\sigma^{\mathrm{perf},\flat} \cap T^\flat)\) satisfy \(g_\sigma = \chi^{u_{\sigma\tau}} g_\tau\), hence \(g_\sigma^\sharp = \chi^{u_{\sigma\tau}} g_\tau^\sharp\). Thus \(\sharp_* : H^1_{A^\flat}(\mathcal{W}^\flat, \mathcal{O}_{\mathcal{W}^\flat}^\times) \to H^1_A(\mathcal{W}, \mathcal{O}_{\mathcal{W}}^\times)\) sends \([\mathcal{O}(D)^\flat, g|_{T^\flat}]\) to \([\mathcal{O}(D), g^\sharp|_T]\). Functoriality of the connecting homomorphism \(\delta\) gives \(\sharp_{\mu, *} c_1^{A^\flat}(\mathcal{O}(D)^\flat, g) = c_1^A(\mathcal{O}(D), g^\sharp)\).
+\end{proof}
+
+\subsection{Three-step Kummer invariance across the tilt}
+
+Let \(W_C^{\mathrm{perf}} \sim \varprojlim_\varphi W_C^{\mathrm{ad}}\) be Scholze\textquotesingle s perfectoid cover with tilt \(W_{C^\flat}^{\mathrm{perf}} \sim \varprojlim_F W_{C^\flat}^{\mathrm{ad}}\), level-\(0\) projection \(\mathrm{pr}_W : W_C^{\mathrm{perf}} \to W_C^{\mathrm{ad}}\), and tilted topos projection \(\tau_{\mathrm{tilt}} : (W_{C^\flat}^{\mathrm{ad}})_{\text{\'et}} \simeq (W_C^{\mathrm{perf}})_{\text{\'et}} \to (W_C^{\mathrm{ad}})_{\text{\'et}}\) (\cite[{Theorem 8.5}]{Sch12}). Set \(A_r := \mathrm{pr}_W^{-1}(Z_{1, C}^{(r)}) \subset W_C^{\mathrm{perf}}\), with corresponding closed subset \(A_r^\flat \subset W_{C^\flat}^{\mathrm{ad}}\) and open complement \(T_{r,\flat} := W_{C^\flat}^{\mathrm{ad}} \setminus A_r^\flat\).
+
+\begin{stmt}{Proposition 5.4}[Three-step Kummer invariance]
+There exist \(\kappa \ge 0\), a global function field \(F_\rho = \mathbb{F}_q(t^{1/p^\rho}) \subset K^\flat\), and global sections \(\tilde h_r \in H^0(W_{F_\rho}, \mathcal{M}_r^{\otimes p^\kappa})\) (\(1 \le r \le R\)) such that:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(Y := \{\tilde h_1 = \cdots = \tilde h_R = 0\} \subset W_{F_\rho}\) is smooth over \(F_\rho\) of pure codimension \(R\);
+\item
+  \(Y_{r, C^\flat}^{\mathrm{ad}} \subset A_r^\flat\) for all \(r\) (where \(Y_r = \{\tilde h_r = 0\}\)), so \(Y_{C^\flat}^{\mathrm{ad}} \subset \tau_{\mathrm{tilt}}^{-1}(Z_{1, C}) \subset \tau_{\mathrm{tilt}}^{-1}(\widetilde{U}_C)\);
+\item
+  for every \(\nu \ge 1\) and \(1 \le r \le R\), under the tilting isomorphism \(H^2_{A_r}(W_C^{\mathrm{perf}}, \mu_{\ell^\nu}) \xrightarrow{\sim} H^2_{A_r^\flat}(W_{C^\flat}^{\mathrm{ad}}, \mu_{\ell^\nu})\),
+  \[p^\kappa \cdot \mathrm{pr}_W^* c_1^{Z_1^{(r)}}(\mathcal{M}_r, s_r) \;=\; \iota_{r, *} c_1^{Y_{r, C^\flat}^{\mathrm{ad}}}\!\left(\mathcal{M}_{r, C^\flat}^{\otimes p^\kappa}, \, \tilde h_r\right) \;\in\; H^2_{A_r^\flat}(W_{C^\flat}^{\mathrm{ad}}, \mu_{\ell^\nu}).\]
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+\emph{Step 1 (Approximation and tilting across \(\sharp\)).} Set \(\varpi_K := \varpi^{1/p} \in K^\circ\), so that \(|p| \le |\varpi| = |\varpi_K|^p < 1\) (satisfying the normalization \(|p| \le |\varpi_K| < 1\) of \cite[{\S{}3, p. 264}]{Sch12}). Consider the completed graded perfectoid \(K\)-algebra \(R_r := \widehat{\bigoplus}_{j \in \mathbb{Z}[p^{-1}]_{\ge 0}} H^0(W_K^{\mathrm{perf}}, \mathcal{O}(j D_r))\) of \cite[{Proof of Proposition 8.7, p. 306}]{Sch12}, with tilt \(R_r^\flat = \widehat{\bigoplus}_{j \in \mathbb{Z}[p^{-1}]_{\ge 0}} H^0(W_{K^\flat}^{\mathrm{perf}}, \mathcal{O}(j D_r))\). By \cite[{Proof of Proposition 8.7, p. 306}]{Sch12} (\emph{``the analogue of Lemma 6.5 holds true for \(R\), with the same proof''}---inducting on \(c\) via the rational subsets \(U_c = \{|g_c(x)| \le |\varpi_K^\flat|^c\}\) and \cite[{Lemma 6.4, p. 285}]{Sch12} to expand \(f - g_c^\sharp\) in homogeneous fractional powers of \(g_c^\sharp / \varpi_K^c\) and lift coefficients modulo \(\varpi_K\) via \(R_r^\circ / \varpi_K \cong R_r^{\flat \circ} / \varpi_K^\flat\)), applying \cite[{Lemma 6.5, p. 288}]{Sch12} with pseudo-uniformizer \(\varpi_K\), \(c = p a\), and \(\varepsilon = 1/2\) (so \(|\varpi_K|^{1/2} = |\varpi|^{1/(2p)}\) and \(|\varpi_K|^{pa} = |\varpi|^a\)) yields a homogeneous element \(g_r \in H^0(W_{K^\flat}^{\mathrm{perf}}, \mathcal{O}(D_r)) \subset R_r^{\flat \circ}\) such that for every point \(\tilde x \in \operatorname{Spa}(R_r, R_r^\circ)\),
+\[| g_r^\sharp(\tilde x) - (\mathrm{pr}_W^* s_r)(\tilde x) | \;\le\; |\varpi|^{1/(2p)} \max\!\big(|(\mathrm{pr}_W^* s_r)(\tilde x)|, \; |\varpi|^a\big).\]
+To transfer this inequality pointwise to \(W_C^{\mathrm{perf}}\) (even when \(D_r\) is merely base-point-free rather than ample), cover \(W_C^{\mathrm{perf}}\) by its standard toric affinoid opens \(U_\sigma^{\mathrm{perf}}\) corresponding to maximal cones \(\sigma\). Because \(\mathcal{M}_r = \mathcal{O}(D_r)\) is base-point-free on the smooth projective toric variety \(W\), on each \(U_\sigma\) there is a unique Cartier-divisor monomial \(\chi^{u_\sigma} \in H^0(W, \mathcal{O}(D_r))\) generating \(\mathcal{O}(D_r)|_{U_\sigma}\) over \(\mathcal{O}_K\); every monomial \(\chi^u\) (\(u \in M[p^{-1}]\)) appearing in \(H^0(W_K^{\mathrm{perf}}, \mathcal{O}(j D_r))\) satisfies \(u - j u_\sigma \in \sigma^\vee \cap M[p^{-1}]\), so dividing degree-\(j\) elements by \(\chi^{j u_\sigma}\) defines a continuous bounded ring homomorphism \(\mathrm{dehom}_\sigma : R_r \to \mathcal{O}(U_\sigma^{\mathrm{perf}})\) (sending \(R_r^\circ\) into \(\mathcal{O}^+(U_\sigma^{\mathrm{perf}})\) and commuting with \(\sharp\) because \((\chi^{j u_\sigma})^\sharp = \chi^{j u_\sigma}\)). Pulling back any point \(x \in U_\sigma^{\mathrm{perf}}\) along \(\mathrm{dehom}_\sigma\) produces a point \(\tilde x \in \operatorname{Spa}(R_r, R_r^\circ)\) satisfying \(|f(\tilde x)| = \|f(x)\|\) for every homogeneous \(f \in R_r\) (and likewise on \(R_r^\flat\)). Hence for every \(x \in W_C^{\mathrm{perf}}\),
+\[\| g_r^\sharp(x) - (\mathrm{pr}_W^* s_r)(x) \| \;\le\; |\varpi|^{1/(2p)} \max\!\big(\|(\mathrm{pr}_W^* s_r)(x)\|, \; |\varpi|^a\big).\]
+On \(\mathrm{pr}_W^{-1}(T_r) = \{\|\mathrm{pr}_W^* s_r\| \ge |\varpi|^a\}\), this gives \(\|g_r^\sharp / \mathrm{pr}_W^* s_r - 1\| \le |\varpi|^{1/(2p)} < 1\) and \(\|g_r\| = \|g_r^\sharp\| = \|\mathrm{pr}_W^* s_r\| \ge |\varpi|^a\). By ratio invariance (\S{}5.1) and Lemma 5.2 (with \(\eta = 1/(2p)\)), \(\mathrm{pr}_W^* c_1^{Z_1^{(r)}}(\mathcal{M}_r, s_r) = c_1^{A_r}(\mathcal{M}_r, g_r^\sharp)\) in \(H^2_{A_r}(W_C^{\mathrm{perf}}, \mu_{\ell^\nu})\). By Lemma 5.3, this class tilts to \(c_1^{A_r^\flat}(\mathcal{M}_{r, C^\flat}, g_r) \in H^2_{A_r^\flat}(W_{C^\flat}^{\mathrm{perf}}, \mu_{\ell^\nu})\).
+
+\emph{Step 2 (Algebraization in characteristic \(p\)).} Since \(\bigcup_{\rho \ge 0} \mathbb{F}_q(t^{1/p^\rho})\) is dense in \(K^\flat\) and \(H^0(W_{K^\flat}^{\mathrm{perf}}, \mathcal{O}(D_r))\) has Banach basis \(\{\chi^u : u \in M[p^{-1}], \, \langle u, v_i \rangle \ge -a_{r,i}\}\) (\cite[{p. 304}]{Sch12}), there exist \(\rho \ge 0\), a common \(\kappa \ge 0\) (large enough that \(\mathcal{M}_r^{\otimes p^\kappa}\) satisfies the very-ampleness hypothesis of Theorem 4.1 on every active factor \(v \in A(r)\)), and finite sums
+\[g'_r \in \bigoplus_{\substack{u \in \frac{1}{p^\kappa} M \\ \langle u, v_i \rangle \ge -a_{r,i}}} F_\rho \chi^u \;\subset\; H^0(W_{K^\flat}^{\mathrm{perf}}, \mathcal{O}(D_r)) \qquad (F_\rho := \mathbb{F}_q(t^{1/p^\rho}))\]
+with \(\|g'_r - g_r\| \le |t|^{a+1}\) on \(W_{C^\flat}^{\mathrm{perf}}\). On \(T_{r,\flat}\), \(\|g_r\| \ge |t|^a\), so \(\|g'_r / g_r - 1\| \le |t| < 1\). By ratio invariance (\S{}5.1) and Lemma 5.2, \(c_1^{A_r^\flat}(\mathcal{M}_{r, C^\flat}, g_r) = c_1^{A_r^\flat}(\mathcal{M}_{r, C^\flat}, g'_r)\). Setting \(h_r := (g'_r)^{p^\kappa} \in H^0(W_{F_\rho}, \mathcal{M}_r^{\otimes p^\kappa})\), we have \(\|h_r\| \ge |t|^{a p^\kappa}\) on \(T_{r,\flat}\), and by the power rule and \cite[{Corollary 7.19, p. 303}]{Sch12} (identifying \((W_{C^\flat}^{\mathrm{perf}})_{\text{\'et}} \simeq (W_{C^\flat}^{\mathrm{ad}})_{\text{\'et}}\) at level \(0\), where \(h_r\) pulls back to \((g'_r)^{p^\kappa}\)), \(p^\kappa \cdot c_1^{A_r^\flat}(\mathcal{M}_{r, C^\flat}, g'_r) = c_1^{A_r^\flat}(\mathcal{M}_{r, C^\flat}^{\otimes p^\kappa}, h_r)\) in \(H^2_{A_r^\flat}(W_{C^\flat}^{\mathrm{ad}}, \mu_{\ell^\nu})\).
+
+\emph{Step 3 (Bertini smoothing in characteristic \(p\)).} By Corollary 4.2 applied over \(F_\rho\) with \(\delta_2 = |t|^{a p^\kappa + 1}\), choose \(\tilde h_r \in H^0(W_{F_\rho}, \mathcal{M}_r^{\otimes p^\kappa})\) with \(\|\tilde h_r - h_r\| \le |t|^{a p^\kappa + 1}\) on \(W_{C^\flat}^{\mathrm{ad}}\) such that \(Y = \{\tilde h_1 = \cdots = \tilde h_R = 0\} \subset W_{F_\rho}\) is smooth over \(F_\rho\) of pure codimension \(R\). On \(T_{r,\flat}\), \(\|\tilde h_r / h_r - 1\| \le |t| < 1\), so \(\tilde h_r\) is nowhere vanishing on \(T_{r,\flat}\) (proving (2)) and by ratio invariance (\S{}5.1) and Lemma 5.2, \(c_1^{A_r^\flat}(\mathcal{M}_{r, C^\flat}^{\otimes p^\kappa}, h_r) = c_1^{A_r^\flat}(\mathcal{M}_{r, C^\flat}^{\otimes p^\kappa}, \tilde h_r) = \iota_{r, *} c_1^{Y_{r, C^\flat}^{\mathrm{ad}}}(\mathcal{M}_{r, C^\flat}^{\otimes p^\kappa}, \tilde h_r)\).
+\end{proof}
+
+\section{Proof of Theorem B}
+
+Replacing \(k\) by a finite extension, we split all factors of \(B\), all bundles, and all geometric connected components of \(X\) over \(k\). Write \(d_X := \dim X = \dim B - R\) and \(d_{\widehat{X}} := \dim \widehat{X} = d_X + 2\delta = N - R\), and let \(Y \subset W_{F_\rho}\) be constructed by Proposition 5.4. Since \(\widetilde{U}\) is defined over \(K\) and \(Y\) over \(F_\rho \subset K^\flat\), the diagram of \'etale topoi \((Y_{C^\flat}^{\mathrm{ad}})_{\text{\'et}} \to (\tau_{\mathrm{tilt}}^{-1}(\widetilde{U}_C))_{\text{\'et}} \to (\widetilde{U}_C)_{\text{\'et}} \leftarrow (\overline{X}_C^{\mathrm{ad}})_{\text{\'et}}\) is \(G_K\)-equivariant (identifying \(G_K \cong G_{K^\flat}\), \cite[{Theorem 3.7 and \S{}9, p. 310}]{Sch12}). Inverting \(H^*(\widetilde{U}_C, \Lambda_\nu) \xrightarrow{\sim} H^*(\overline{X}_C, \Lambda_\nu)\) and passing to \(\mathbb{Q}_\ell\)-cohomology yields a \(G_K\)-equivariant graded ring homomorphism \(f^* : H^*(\overline{X}_C, \mathbb{Q}_\ell) \to H^*(Y_{C^\flat}, \mathbb{Q}_\ell)\) (\cite[{Lemma 9.8}]{Sch12}). Composing with the \(G_K\)-equivariant injection \(\Psi_{i, -\delta} : H^i(X_C, \mathbb{Q}_\ell)(-\delta) \hookrightarrow H^{i+2\delta}(\overline{X}_C, \mathbb{Q}_\ell)^\chi\) of Proposition 3.3(1)--(2) gives a \(G_K\)-equivariant map
+\[\alpha_i := f^* \circ \Psi_{i, -\delta} : H^i(X_C, \mathbb{Q}_\ell)(-\delta) \longrightarrow H^{i + 2\delta}(Y_{C^\flat}, \mathbb{Q}_\ell).\]
+
+\begin{stmt}{Theorem 6.1}
+For every \(i \ge 0\), \(\alpha_i : H^i(X_C, \mathbb{Q}_\ell)(-\delta) \to H^{i+2\delta}(Y_{C^\flat}, \mathbb{Q}_\ell)\) is injective (and \(Y\) is nonempty of pure dimension \(d_{\widehat{X}} = N - R\)).
+\end{stmt}
+
+\begin{proof}
+Let \(a_0 \in H^i(X_C, \mathbb{Q}_\ell)\) be nonzero, and choose a connected component \(X_{\alpha_0}\) of \(X\) (of dimension \(d_X\)) on which \(a_0|_{X_{\alpha_0}} \neq 0\). By Poincar\'e duality on \(X_{\alpha_0}\) (\cite[{Arcata, VI, Th\'eor\`eme 3.1, p. 71}]{SGA4h}), pick \(b_0 \in H^{2 d_X - i}(X_C, \mathbb{Q}_\ell(d_X))\) supported on \(X_{\alpha_0}\) (so \(b_0|_{X_\alpha} = 0\) for \(\alpha \neq \alpha_0\)) with \(\int_{X_{\alpha_0}} a_0 \cup b_0 \neq 0\). Set
+\[a := \Psi_{i, 0}(a_0) \in H^{i+2\delta}(\overline{X}_C, \mathbb{Q}_\ell(\delta))^\chi, \qquad b := \Psi_{2 d_X - i, d_X}(b_0) \in H^{2 d_{\widehat{X}} - i - 2\delta}(\overline{X}_C, \mathbb{Q}_\ell(d_X + \delta))^\chi,\]
+so \(a \cup b \in H^{2 d_{\widehat{X}}}(\overline{X}_C, \mathbb{Q}_\ell(d_{\widehat{X}}))\) (since \(d_X + 2\delta = d_{\widehat{X}}\)). Scaling by a power of \(\ell\), represent \(a, b\) by compatible classes \((a_\nu), (b_\nu)\) in \(H^*(\overline{X}_C, \Lambda_\nu(\delta))\) and \(H^*(\overline{X}_C, \Lambda_\nu(d_X + \delta))\), with unique lifts \(\tilde a_\nu, \tilde b_\nu\) on \(\widetilde{U}_C\).
+
+Form \(\gamma_\nu := \prod_{r=1}^R c_1^{Z_1^{(r)}}(\mathcal{M}_r, s_r) \in H^{2R}_{Z_{1, C}}(W_C^{\mathrm{ad}}, \Lambda_\nu(R)) \cong H^{2R}_{Z_{1, C}}(\widetilde{U}_C, \Lambda_\nu(R))\) (excision for \(Z_{1, C} \subset \widetilde{U}_C\)), and let
+\[\Theta_\nu := \operatorname{push}\big((\tilde a_\nu \cup \tilde b_\nu) \cup \gamma_\nu\big) \;\in\; H^{2N}(W_C^{\mathrm{ad}}, \Lambda_\nu(N)) \;\cong\; H^{2N}(W_C, \Lambda_\nu(N))\]
+(since \(d_{\widehat{X}} + R = N\)), defining \(\Theta = (\Theta_\nu)_{\nu \ge 1} \in H^{2N}(W_C, \mathbb{Q}_\ell(N))\).
+
+\emph{Evaluation 1 (Tilting to \(Y\)).} Under the isomorphism \(\tau_{\mathrm{tilt}}^* : H^{2N}(W_C^{\mathrm{ad}}, \Lambda_\nu(N)) \xrightarrow{\sim} H^{2N}(W_{C^\flat}^{\mathrm{ad}}, \Lambda_\nu(N))\) (\cite[{Proposition 8.6}]{Sch12}), naturality of cup products with supports, of the \(H^*(S)\)-module structure on \(H^*_A(S)\), and of forgetting supports under the morphism of topoi \(\tau_{\mathrm{tilt}}\) (\cite[{Theorem 8.5(v) and Lemma 9.8}]{Sch12}), together with Proposition 5.4(3), give
+\[p^{\kappa R} \cdot \tau_{\mathrm{tilt}}^*(\Theta_\nu) \;=\; \operatorname{push}\!\left(\tau_{\mathrm{tilt}}^*(\tilde a_\nu \cup \tilde b_\nu) \cup \prod_{r=1}^R \iota_{r, *} c_1^{Y_{r, C^\flat}^{\mathrm{ad}}}(\mathcal{M}_{r, C^\flat}^{\otimes p^\kappa}, \tilde h_r)\right) \;\in\; H^{2N}(W_{C^\flat}^{\mathrm{ad}}, \Lambda_\nu(N)).\]
+Since \(Y = Y_1 \cap \cdots \cap Y_R\) is a smooth complete intersection of pure codimension \(R\) in \(W_{C^\flat}\), the Jacobian criterion implies that \(d\tilde h_1, \dots, d\tilde h_R\) are linearly independent along \(Y_{C^\flat}\), so the closed locus inside \(Y_1 \cap \cdots \cap Y_r\) where \(d\tilde h_1, \dots, d\tilde h_r\) fail to be linearly independent (or where \(Y_1 \cap \cdots \cap Y_r\) has codimension \(< r\)) misses \(Y_{C^\flat}\); removing it yields a Zariski-open neighborhood \(U'_Y \subset W_{C^\flat}\) of \(Y_{C^\flat}\) on which every partial intersection \(Y_1 \cap \cdots \cap Y_r\) (\(1 \le r \le R\)) is smooth of pure codimension \(r\). Excising to \(U'_Y\) and applying \cite[{Theorem 9.7}]{Sch12} together with \cite[{Cycle, Lemme 2.3.6 (p. 147), Th\'eor\`eme 2.3.8(i),(iii) (pp. 148--150), and Remarque 2.3.9 (p. 150)}]{SGA4h} inductively for \(r = 1, \dots, R\) identifies \(\prod_{r=1}^R c_1^{Y_r}(\mathcal{M}_{r, C^\flat}^{\otimes p^\kappa}, \tilde h_r)\) with \(\operatorname{cl}_{W_{C^\flat}}(Y_{C^\flat}) \in H^{2R}_{Y_{C^\flat}}(W_{C^\flat}, \Lambda_\nu(R))\). Passing to the inverse limit in \(\nu\) and tensoring with \(\mathbb{Q}_\ell\) yields
+\[p^{\kappa R} \cdot \tau_{\mathrm{tilt}}^*(\Theta) \;=\; (i_Y)_*\big(f^*(a) \cup f^*(b)\big) \;\in\; H^{2N}(W_{C^\flat}, \mathbb{Q}_\ell(N)).\]
+
+\emph{Evaluation 2 (Algebraic pullback to \(\widetilde{W}_C\)).} Because each \(c_1^{Z_1^{(r)}}(\mathcal{M}_r, s_r)\) is the pushforward of the algebraic divisor class \(c_r^{\mathrm{alg}} = c_1^{\{s_r = 0\}}(\mathcal{M}_r, s_r)\), \(\gamma_\nu\) is the pushforward of \(\gamma_\nu^{\mathrm{alg}} := c_1^{\mathrm{alg}} \cup \cdots \cup c_R^{\mathrm{alg}} \in H^{2R}_{\overline{X}_C}(W_C, \Lambda_\nu(R))\). Since the action of \(H^*(\widetilde{U}_C, \Lambda_\nu)\) on \(H^*_{\overline{X}_C^{\mathrm{ad}}}(\widetilde{U}_C, \Lambda_\nu) = H^*(\overline{X}_C^{\mathrm{ad}}, Ri^! \Lambda_\nu)\) factors through \(i^* : H^*(\widetilde{U}_C, \Lambda_\nu) \to H^*(\overline{X}_C^{\mathrm{ad}}, \Lambda_\nu)\), we have \(\Theta = \operatorname{push}((a \cup b) \cup \gamma^{\mathrm{alg}}) \in H^{2N}(W_C, \mathbb{Q}_\ell(N))\).
+
+Pull back along the birational morphism \(\mu : \widetilde{W}_C \to W_C\) (which preserves the trace isomorphism \(\int_{\widetilde{W}_C} \mu^*(\Theta) = \int_{W_C} \Theta\)). Recall \(Z_{\mathrm{bad}} := Z_E \cup \widehat{X}'_C \subset Z\). Over \(\widetilde{W}_C \setminus Z_{\mathrm{bad}}\), we have \(Z \setminus Z_{\mathrm{bad}} = \widehat{X}_C \setminus E \subset \widetilde{W}_C \setminus E_{\widetilde{W}}\), where the \(R\) Cartier divisors \(D_r' := \{\mu^*(s_r) = 0\}\) intersect set-theoretically in the smooth closed subvariety \(\bigsqcup_\alpha (\widehat{X}_{\alpha, C} \setminus E)\) of pure codimension \(R\) (Lemma 3.1(1)). Because \(\widetilde{W}_C \setminus Z_{\mathrm{bad}}\) is regular (hence Cohen--Macaulay), the \(R\) local equations \(\mu^*(s_1), \dots, \mu^*(s_R)\) form a regular sequence at every point of \(\widehat{X}_C \setminus E\), so by Cohen--Macaulay unmixedness every partial intersection \(D'_1 \cap \cdots \cap D'_r\) has pure codimension \(r\) locally along \(\widehat{X}_C \setminus E\); removing the finitely many irreducible components of \(D'_1 \cap \cdots \cap D'_r\) (\(1 \le r \le R\)) of codimension \(< r\) (which all miss \(\widehat{X}_C \setminus E\)) leaves a Zariski-open neighborhood \(U' \subset \widetilde{W}_C \setminus Z_{\mathrm{bad}}\) of \(\widehat{X}_C \setminus E\) on which every partial intersection \(D'_1 \cap \cdots \cap D'_r\) has pure codimension \(r\). Excising to \(U'\) and applying \cite[{Cycle, Lemme 2.3.6, Th\'eor\`eme 2.3.8(i),(iii), and Remarque 2.3.9}]{SGA4h} inductively (since \((\mu^*(s_1), \dots, \mu^*(s_R))\) is a regular sequence in the regular local ring \(\mathcal{O}_{\widetilde{W}, \eta_\alpha}\) at the generic point of each component \(\widehat{X}_{\alpha, C} \setminus E\), so all higher \(\operatorname{Tor}\)\textquotesingle s vanish),
+\begin{gather*}\mu^*(\gamma^{\mathrm{alg}})|_{\widetilde{W}_C \setminus Z_{\mathrm{bad}}} \;=\; \sum_\alpha m_\alpha \cdot \operatorname{cl}(\widehat{X}_{\alpha, C} \setminus E), \\ m_\alpha := \operatorname{length}_{\mathcal{O}_{\widetilde{W}, \eta_\alpha}}\!\left(\mathcal{O}_{\widetilde{W}, \eta_\alpha} / (\mu^*(s_1), \dots, \mu^*(s_R))\right) \in \mathbb{Z}_{\ge 1}.\end{gather*}
+Because all finite-level cohomology groups with supports in \(Z_{\mathrm{bad}}\) and \(Z\) are finite, \(\varprojlim_\nu\) is exact, yielding the localization sequence \(H^{2R}_{Z_{\mathrm{bad}}}(\widetilde{W}_C, \mathbb{Q}_\ell(R)) \to H^{2R}_Z(\widetilde{W}_C, \mathbb{Q}_\ell(R)) \to H^{2R}_{Z \setminus Z_{\mathrm{bad}}}(\widetilde{W}_C \setminus Z_{\mathrm{bad}}, \mathbb{Q}_\ell(R))\). Hence there exists \(\beta \in H^{2R}_{Z_{\mathrm{bad}}}(\widetilde{W}_C, \mathbb{Q}_\ell(R))\) such that
+\[\mu^*(\gamma^{\mathrm{alg}}) \;=\; \sum_\alpha m_\alpha \cdot \iota_{\widehat{X}_\alpha, *} \operatorname{cl}(\widehat{X}_{\alpha, C}) \;+\; \iota_{Z_{\mathrm{bad}}, *}(\beta) \;\in\; H^{2R}_Z(\widetilde{W}_C, \mathbb{Q}_\ell(R)).\]
+Cupping with \(\mu^*(a) \cup \mu^*(b) \in H^{2 d_{\widehat{X}}}(Z, \mathbb{Q}_\ell(d_{\widehat{X}}))\): the excess term equals \(\iota_{Z_{\mathrm{bad}}, *}((\mu^*(a)|_{Z_{\mathrm{bad}}} \cup \mu^*(b)|_{Z_{\mathrm{bad}}}) \cup \beta) = 0\) because \(\mu^*(a)|_{Z_{\mathrm{bad}}} = 0\) (Proposition 3.3(2)). Since \(b_0\) is supported solely on \(X_{\alpha_0}\), Proposition 3.3(3) gives
+\[\int_{W_C} \Theta \;=\; \int_{\widetilde{W}_C} \mu^*(\Theta) \;=\; m_{\alpha_0} \left(\prod_{j=1}^t (-1)^{k_j(k_j - 1)/2} k_j!\right) \int_{X_{\alpha_0, C}} a_0 \cup b_0 \;\neq\; 0.\]
+Therefore \(\Theta \neq 0\), so by Evaluation 1, \((i_Y)_*(f^*(a) \cup f^*(b)) = p^{\kappa R} \tau_{\mathrm{tilt}}^*(\Theta) \neq 0\), whence \(\alpha_i(a_0) = f^*(a) \neq 0\) (after untwisting by \((-\delta)\)).
+\end{proof}
+
+\begin{proof}[Proof of Theorem B]
+Since \(Y \subset W_{F_\rho}\) is smooth projective over the global function field \(F_\rho = \mathbb{F}_q(t^{1/p^\rho})\), it spreads out to a smooth proper morphism \(f : \mathcal{Y} \to C_{\mathrm{base}} \setminus \{0\}\) over a nonempty open curve \(C_{\mathrm{base}} \setminus \{0\} \subset \mathbb{P}^1_{\mathbb{F}_q}\). By \cite[{Corollaire 3.3.9 (p. 207) and Exemple 3.4.11 (p. 210)}]{Del80} (pointwise purity of \(R^{i+2\delta} f_* \overline{\mathbb{Q}}_\ell\)) and \cite[{Th\'eor\`eme 1.8.4 (pp. 175--176)}]{Del80} (\cite[{Theorem 9.4}]{Sch12}), the \(G_{K^\flat}\)-representation \(W_{\mathrm{coh}} := H^{i+2\delta}(Y_{C^\flat}, \overline{\mathbb{Q}}_\ell)\) satisfies weight-monodromy centered at \(w_0 = i + 2\delta\) (note \(G_{K^\flat} \cong G_{\mathbb{F}_q((t^{1/p^\rho}))}\)).
+
+Choose a finite extension \(K'' / K\) (corresponding to a finite extension of \(k\), with residue cardinality \(q''\)) such that the inertia group \(I_{K''}\) acts unipotently on both \(V := H^i(X_C, \overline{\mathbb{Q}}_\ell)(-\delta)\) and \(W_{\mathrm{coh}}\); since \(K/k\) is totally ramified pro-\(p\) and \(K''/K\) is finite, \(I_{K''}\) still maps onto an open subgroup of \(\mathbb{Z}_\ell(1)\), so the monodromy operator \(N\) is unchanged. Restricting the \(G_K\)-equivariant injection of Theorem 6.1 to \(G_{K''}\) embeds \(V\) into \(W_{\mathrm{coh}}\) without modifying the construction. By Corollary 2.2, \(V\) is weight-symmetric around \(w_0 = i + 2\delta\) for any lift \(\Phi \in G_{K''}\) of geometric Frobenius. Applying Lemma 2.1 to \((G_{K''}, \Phi, N)\) shows that \(V = H^i(X_C, \overline{\mathbb{Q}}_\ell)(-\delta)\) satisfies weight-monodromy centered at \(i + 2\delta\). Untwisting by \((\delta)\) shows that \(H^i(X_C, \overline{\mathbb{Q}}_\ell)\) satisfies weight-monodromy centered at \(i\) over \(K''\), and hence over \(k\) (\cite[{\S{}9, p. 309}]{Sch12}).
+\end{proof}
+
+\section{Classical flag varieties, Gushel--Mukai varieties, and proof of Theorem A and Corollary C}
+
+Passing to a finite extension of \(k\), \(G\) splits and \(G/P\) decomposes as a finite product \(\prod_\iota G_\iota / P_\iota\) of partial flag varieties of split simple classical groups of types \(A_n, B_n, C_n, D_n\).
+
+\subsection{\texorpdfstring{Scheme-theoretic realization of \texorpdfstring{\(G_\iota / P_\iota\)}{G/P} inside products of Grassmannians}{Scheme-theoretic realization of G\_\textbackslash iota / P\_\textbackslash iota inside products of Grassmannians}}
+
+\begin{stmt}{Proposition 7.1}[Type \(A\) partial flag varieties, with and without redundant top dual factor]
+Let \(V = k^n\) and \(0 < d_1 < \cdots < d_r < n\) (\(r \ge 2\)).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  On the product of Grassmannians
+  \[\mathcal{G}_A := \operatorname{Gr}(d_1, V) \times \prod_{j=2}^{r-1} \big(\operatorname{Gr}(d_j, V) \times \operatorname{Gr}(n - d_j, V^*)\big) \times \operatorname{Gr}(n - d_r, V^*)\]
+  with points \((V_1; V_2, W_2; \dots; V_{r-1}, W_{r-1}; W_r)\), the canonical section \(s_A\) of
+  \[\mathcal{F}_A := \left(\bigoplus_{j=2}^{r-1} \mathcal{E}_{V_j}^* \boxtimes \mathcal{E}_{W_j}^*\right) \;\oplus\; \left(\bigoplus_{j=1}^{r-1} \mathcal{E}_{V_j}^* \boxtimes \mathcal{E}_{W_{j+1}}^*\right)\]
+  imposing \(\langle V_j, W_j \rangle = 0\) (\(2 \le j \le r - 1\)) and \(\langle V_j, W_{j+1} \rangle = 0\) (\(1 \le j \le r - 1\)) cuts out \(\mathrm{Fl}(d_1, \dots, d_r; n)\) scheme-theoretically of exact codimension \(\operatorname{rank}(\mathcal{F}_A)\).
+\item
+  On the product of Grassmannians
+  \[\widetilde{\mathcal{G}}_A := \operatorname{Gr}(d_1, V) \times \prod_{j=2}^r \big(\operatorname{Gr}(d_j, V) \times \operatorname{Gr}(n - d_j, V^*)\big)\]
+  with points \((V_1; V_2, W_2; \dots; V_r, W_r)\), the canonical section \(\tilde s_A\) of
+  \[\widetilde{\mathcal{F}}_A := \left(\bigoplus_{j=2}^r \mathcal{E}_{V_j}^* \boxtimes \mathcal{E}_{W_j}^*\right) \;\oplus\; \left(\bigoplus_{j=1}^{r-1} \mathcal{E}_{V_j}^* \boxtimes \mathcal{E}_{W_{j+1}}^*\right)\]
+  imposing \(\langle V_j, W_j \rangle = 0\) (\(2 \le j \le r\)) and \(\langle V_j, W_{j+1} \rangle = 0\) (\(1 \le j \le r - 1\)) likewise cuts out \(\mathrm{Fl}(d_1, \dots, d_r; n)\) scheme-theoretically of exact codimension \(\operatorname{rank}(\widetilde{\mathcal{F}}_A)\).
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+In both cases, geometrically the equations force \(W_j = V_j^\perp\) (\(2 \le j \le r\), setting \(V_r := W_r^\perp\) in (1)) and \(V_1 \subset \cdots \subset V_r\). In (1),
+\begin{align*}\dim \mathcal{G}_A - \operatorname{rank}(\mathcal{F}_A) &= \sum_{j=1}^r d_j(n - d_j) - \sum_{j=1}^{r-1} d_j(n - d_{j+1}) \\ &= \sum_{j=1}^{r-1} d_j(d_{j+1} - d_j) + d_r(n - d_r) = \dim \mathrm{Fl}(d_1, \dots, d_r; n),\end{align*}
+and in (2) adding the factor \(\operatorname{Gr}(d_r, V)\) increases \(\dim\) by \(d_r(n - d_r)\) and adding \(\mathcal{E}_{V_r}^* \boxtimes \mathcal{E}_{W_r}^*\) increases \(\operatorname{rank}\) by \(d_r(n - d_r)\), leaving the difference unchanged. At any point \(x\) of the zero locus, linearizing \(\langle V_j, W_j \rangle = 0\) forces \(\dot W_j = -\dot V_j^*\) under the canonical transpose isomorphism \(T_{V_j^\perp}\operatorname{Gr}(n - d_j, V^*) = \operatorname{Hom}(V_j^\perp, V_j^*) \cong \operatorname{Hom}(V_j, V/V_j) = T_{V_j}\operatorname{Gr}(d_j, V)\) (in (1), set \(\dot V_r := -\dot W_r^*\)). Substituting \(\dot W_{j+1} = -\dot V_{j+1}^*\) into the linearization of \(\langle V_j, W_{j+1} \rangle = 0\) yields \(\dot V_j(v) \equiv \dot V_{j+1}(v) \pmod{V_{j+1}}\) for all \(v \in V_j\), which is precisely \(T_x \mathrm{Fl}(d_1, \dots, d_r; n)\). Hence both zero loci are smooth and scheme-theoretically isomorphic to \(\mathrm{Fl}(d_1, \dots, d_r; n)\).
+\end{proof}
+
+We now list the realizations for all four classical types:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Type \(A_{n-1}\):} For \(r = 1\), \(\mathrm{Fl}(d_1; n) = \operatorname{Gr}(d_1, n)\). For \(r \ge 2\), use Proposition 7.1(1). Since \(\det(\mathcal{E}_{W_r}^*) \cong \det(V/V_r) \cong \mathcal{O}_{\mathrm{Pl}, V_r}(1)\), every globally generated line bundle \(\mathcal{O}(a_1, \dots, a_r)\) (\(a_j \ge 0\)) is the restriction of a nonnegative Pl\"ucker line bundle on \(\mathcal{G}_A\).
+\item
+  \textbf{Type \(C_m\) (\(\mathrm{IFl}(d_1, \dots, d_r; 2m)\), \(0 < d_1 < \cdots < d_r \le m\)):} If \(r = 1\) and \(d_1 = 1\), \(\operatorname{IGr}(1, 2m) = \mathbb{P}^{2m-1}\) is already a projective space (no \(\bigwedge^2 \mathcal{E}^*\) summand needed). If \(r = 1\) and \(d_1 \ge 2\), \(\operatorname{IGr}(d_1, 2m) = Z(\omega) \subset \operatorname{Gr}(d_1, k^{2m})\) for \(\omega \in H^0(\operatorname{Gr}(d_1, k^{2m}), \bigwedge^2 \mathcal{E}^*)\). For \(r \ge 2\) (so \(d_r \ge 2\)), take \(\mathcal{G}_C := \widetilde{\mathcal{G}}_A\) (Proposition 7.1(2)) and \(\mathcal{F}_C := \widetilde{\mathcal{F}}_A \oplus \bigwedge^2 \mathcal{E}_{V_r}^*\) with \(s_C = (\tilde s_A, \omega|_{V_r})\). Linearizing \(\omega|_{V_r} = 0\) at an isotropic \(V_r \subset V_r^{\perp_\omega}\) gives \(\omega(\dot V_r(u), v) + \omega(u, \dot V_r(v)) = 0\), which surjects onto \(\bigwedge^2 V_r^*\) since \(\omega\) identifies \(V / V_r^{\perp_\omega} \xrightarrow{\sim} V_r^*\). Thus \(Z(s_C) \cong \mathrm{IFl}(d_1, \dots, d_r; 2m)\) scheme-theoretically of codimension \(\operatorname{rank}(\mathcal{F}_C)\), and every globally generated line bundle is a nonnegative Pl\"ucker restriction.
+\item
+  \textbf{Types \(B_m\) (\(n = 2m+1\)) and \(D_m\) (\(n = 2m\), \(m \ge 3\)):} Replacing \(\bigwedge^2 \mathcal{E}_{V_r}^*\) and \(\omega|_{V_r} = 0\) by \(\operatorname{Sym}^2 \mathcal{E}_{V_r}^*\) and \(Q|_{V_r} = 0\) for a nondegenerate symmetric form \(Q\) on \(V = k^n\) yields \(\mathcal{G}_{B/D}\), \(\mathcal{F}_{B/D}\), and \(s_{B/D}\) cutting out \(\mathrm{OFl}(d_1, \dots, d_r; n)\) scheme-theoretically of codimension \(\operatorname{rank}(\mathcal{F}_{B/D})\) (linearizing \(Q|_{V_r} = 0\) surjects onto \(\operatorname{Sym}^2 V_r^*\) since \(Q\) identifies \(V / V_r^{\perp_Q} \xrightarrow{\sim} V_r^*\)).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    For \textbf{Type \(B_m\)}, \(\mathrm{OFl}(d_1, \dots, d_r; 2m+1)\) is connected, \(\omega_{d_j} = \mathcal{O}_{\mathrm{Pl}, V_j}(1)\) for \(d_j \le m - 1\), and \(2\omega_m = \mathcal{O}_{\mathrm{Pl}, V_r}(1)\) when \(d_r = m\), so \(\mathcal{L}^{\otimes 2}\) is a nonnegative Pl\"ucker line bundle for every globally generated \(\mathcal{L}\).
+  \item
+    For \textbf{Type \(D_m\)}, let \(I \subset \{1, \dots, m\}\) be the set of Dynkin nodes omitted by \(P\):
+
+    \begin{itemize}
+    \tightlist
+    \item
+      if \(I \cap \{m-1, m\} = \emptyset\), \(G/P = \mathrm{OFl}(d_1, \dots, d_r; 2m)\) is connected and every \(\omega_{d_j} = \mathcal{O}_{\mathrm{Pl}, V_j}(1)\);
+    \item
+      if \(|I \cap \{m-1, m\}| = 1\), \(\mathrm{OFl}(d_1, \dots, d_{r-1}, m; 2m) = \mathrm{OFl}^+ \sqcup \mathrm{OFl}^-\) is the disjoint union of two smooth connected components, \(G/P \cong \mathrm{OFl}^+\) (or \(\mathrm{OFl}^-\)), and \(2\omega_m = \mathcal{O}_{\mathrm{Pl}, V_r}(1)\) on \(\mathrm{OFl}^+\) (resp. \(2\omega_{m-1} = \mathcal{O}_{\mathrm{Pl}, V_r}(1)\) on \(\mathrm{OFl}^-\)), so \(\mathcal{L}^{\otimes 2}\) is a nonnegative Pl\"ucker restriction;
+    \item
+      if \(\{m-1, m\} \subset I\), \(\mathrm{OFl}(d_1, \dots, d_{r-1}, m-1, m; 2m) = \mathrm{OFl}^+ \sqcup \mathrm{OFl}^-\) has two smooth connected components both isomorphic to \(G/P\) (forgetting \(V_m\)). On \(\mathrm{OFl}^+\) we have \(\mathcal{O}_{\mathrm{Pl}, V_{m-1}}(1) = \omega_{m-1} + \omega_m\) and \(\mathcal{O}_{\mathrm{Pl}, V_m}(1) = 2\omega_m\), so for \(\mathcal{L} = \mathcal{O}(\sum c_j \omega_{d_j} + a \omega_{m-1} + b \omega_m)\) with \(b \ge a\), \(\mathcal{L}^{\otimes 2}\) is the restriction of the nonnegative Pl\"ucker bundle with exponents \((2c_j, 2a, b - a)\); symmetrically on \(\mathrm{OFl}^-\) when \(a \ge b\).
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\subsection{Proof of Theorem A}
+
+\begin{proof}[Proof of Theorem A]
+Replace \(k\) by a finite extension splitting \(G, P, T\) and all factors, and set \(B := (\prod_\iota \mathcal{G}_\iota) \times T\), choosing the connected component \(C_0 := (G/P) \times T\) of \(Z(s_{\mathrm{flag}}) = (\prod_\iota Z(s_\iota)) \times T\) (selecting \(\mathrm{OFl}^+\) when \(b_r \ge a_r\) and \(\mathrm{OFl}^-\) when \(a_r \ge b_r\) on each Type \(D_m\) factor omitting both spinor nodes). Replacing each defining section \(F_r \in H^0(C_0, \mathcal{L}_r)\) (\(1 \le r \le c\)) of \(X\) by \(F_r^2 \in H^0(C_0, \mathcal{L}_r^{\otimes 2})\) leaves the set-theoretic complete intersection \(X \subset C_0\) unchanged, and by \S{}7.1 each \(\mathcal{L}_r^{\otimes 2}\) is the restriction of a nontrivial line bundle \(\widetilde{\mathcal{L}}_r = (\boxtimes_\iota \mathcal{L}_{\mathrm{Pl}, r, \iota}) \boxtimes \mathcal{L}_{T, r}^{\otimes 2}\) on \(B\).
+
+Because we are in characteristic \(0\), by the Borel--Weil theorem \(H^0(G_\iota / P_\iota, \mathcal{L}_{\mathrm{Pl}, r, \iota})\) is an irreducible \(G_\iota\)-representation, and the \(G_\iota\)-equivariant restriction map \(H^0(\mathcal{G}_\iota, \mathcal{L}_{\mathrm{Pl}, r, \iota}) \to H^0(G_\iota / P_\iota, \mathcal{L}_{\mathrm{Pl}, r, \iota})\) is nonzero (since \(\mathcal{L}_{\mathrm{Pl}, r, \iota}\) is globally generated), hence surjective by Schur\textquotesingle s lemma. Taking tensor products over all factors \(\iota\) and \(H^0(T, \mathcal{L}_{T, r}^{\otimes 2})\), the restriction map \(H^0(B, \widetilde{\mathcal{L}}_r) \to H^0(C_0, \mathcal{L}_r^{\otimes 2})\) is surjective for every \(r = 1, \dots, c\). Lift each \(F_r^2\) to a global section \(\widetilde{F}_r \in H^0(B, \widetilde{\mathcal{L}}_r)\).
+
+Then the global section \(s := (s_{\mathrm{flag}}, \widetilde{F}_1, \dots, \widetilde{F}_c)\) of \(\mathcal{F} := \mathcal{F}_{\mathrm{flag}} \oplus \bigoplus_{r=1}^c \widetilde{\mathcal{L}}_r\) on \(B\) satisfies \(Z(s)_{\mathrm{red}} \cap C_0 = X\), so \(X\) is a union of connected components of \(Z(s)_{\mathrm{red}}\) that is smooth of pure codimension \(\operatorname{rank}(\mathcal{F}_{\mathrm{flag}}) + c = \operatorname{rank}(\mathcal{F})\) in \(B\) (while the disjoint complement \(X' := Z(s)_{\mathrm{red}} \setminus X\) lies in the other connected components of \(Z(s_{\mathrm{flag}})\) and requires no smoothness or codimension hypothesis). Applying Theorem B directly to \((B, \mathcal{F}, s, X)\) proves Theorem A.
+\end{proof}
+
+\subsection{Special Gushel--Mukai varieties and proof of Corollary C}
+
+By the classification of Debarre--Kuznetsov \cite{DK18}, a smooth Gushel--Mukai variety \(X\) of dimension \(n \in \{2, 3, 4, 5, 6\}\) over \(k\) (after passing to a finite extension of \(k\) splitting the ambient Grassmannian and double-cover structure) is either \textbf{ordinary} (\(2 \le n \le 5\))---a smooth complete intersection of \(\operatorname{Gr}(2, 5)\) with \(5 - n\) hyperplanes and a quadric (covered directly by Theorem A)---or \textbf{special} (\(2 \le n \le 6\)), namely a smooth double cover \(X \to M\) of a smooth linear section \(M = \operatorname{Gr}(2, 5) \cap H_1 \cap \cdots \cap H_{6 - n}\) (\(c := 6 - n \in \{0, 1, 2, 3, 4\}\), \(H_r = \{L_r(p_{ij}) = 0\} \in |\mathcal{O}_{\mathrm{Pl}}(1)|\)) branched along a smooth quadric section \(M \cap \{Q(p_{ij}) = 0\}\) (\(Q \in |\mathcal{O}_{\mathrm{Pl}}(2)|\)). We prove weight-monodromy for special Gushel--Mukai varieties by running our method on a smooth projective toric \(\mathbb{P}^1\)-bundle with the anti-symmetric \(S_2\)-linearization on \(\mathcal{O}(1, 1)\).
+
+\begin{stmt}{Proposition 7.2}[Special Gushel--Mukai varieties]
+Every smooth special Gushel--Mukai variety \(X\) over a \(p\)-adic local field \(k\) (in every dimension \(2 \le n \le 6\)) satisfies Deligne\textquotesingle s \(\ell\)-adic weight-monodromy conjecture in every cohomological degree.
+\end{stmt}
+
+\begin{proof}
+Replacing \(k\) by a finite extension, we may assume \(X \to M \subset \operatorname{Gr}(2, 5)\) and its defining equations \(L_1, \dots, L_c, Q\) are defined over \(k\). Let \(\mathcal{P} := \operatorname{Proj}_{\operatorname{Gr}(2,5)} \operatorname{Sym}^\bullet(\mathcal{O}_{\mathrm{Pl}}(1) \oplus \mathcal{O})\) with Serre twisting sheaf \(\mathcal{O}_{\mathcal{P}}(1)\), global section \(w \in H^0(\mathcal{P}, \mathcal{O}_{\mathcal{P}}(1))\) coming from \(\mathcal{O}\), and section \(z \in H^0(\mathcal{P}, \mathcal{O}_{\mathcal{P}}(1) \otimes \pi_{\mathcal{P}}^* \mathcal{O}_{\mathrm{Pl}}(-1))\) vanishing along the infinity section \(S_{\infty, \mathcal{P}} = \operatorname{Proj}(\mathcal{O})\). Then \(X \subset \mathcal{P}\) is cut out smoothly of codimension \(c + 1\) by \(s_0 := w^2 - (\pi_{\mathcal{P}}^* Q) z^2 \in H^0(\mathcal{P}, \mathcal{O}_{\mathcal{P}}(2))\) and \(\pi_{\mathcal{P}}^* L_r \in H^0(\mathcal{P}, \pi_{\mathcal{P}}^* \mathcal{O}_{\mathrm{Pl}}(1))\) (\(1 \le r \le c\)); since \(w\) is nowhere vanishing on \(S_{\infty, \mathcal{P}} = \{z = 0\}\), \(X\) is disjoint from \(S_{\infty, \mathcal{P}}\).
+
+Set \(W_0 := \mathbb{P}^4 \times \mathbb{P}^4\), \(\mathcal{L}_0 := \mathcal{O}_{W_0}(1, 1)\), and consider the smooth projective toric variety of dimension \(N = 9\):
+\[W' := \operatorname{Proj}_{W_0} \operatorname{Sym}^\bullet(\mathcal{L}_0 \oplus \mathcal{O}_{W_0}) \xrightarrow{\;p\;} W_0.\]
+Equip \(W'\) with the \(S_2\)-involution \(\sigma_{\mathrm{anti}}\) lifting the factor-swap \(\sigma(x, y) = (y, x)\) on \(W_0\) via the \textbf{anti-symmetric} \(S_2\)-linearization on \(\mathcal{L}_0 = \mathcal{O}_{W_0}(1, 1)\) (acting on global sections \(f(x, y) \in H^0(W_0, \mathcal{L}_0)\) by \((\sigma_{\mathrm{anti}}^* f)(x, y) = -f(y, x)\), and acting trivially on the \(\mathcal{O}_{W_0}\)-summand). Because \(p_{ij}(x, y) = x_i y_j - x_j y_i\) is skew-symmetric in \((x, y)\), we have
+\[\sigma_{\mathrm{anti}}^*(p_{ij}) = +p_{ij} \qquad \text{for all } 0 \le i < j \le 4.\]
+Let \(w' \in H^0(W', \mathcal{O}_{W'}(1))\) and \(z' \in H^0(W', \mathcal{O}_{W'}(1) \otimes p^* \mathcal{L}_0^{-1})\) (vanishing along \(S_\infty := \{z' = 0\} \subset W'\)). Pulling back \(Q(p_{ij}) \in H^0(W_0, \mathcal{L}_0^{\otimes 2})\) and \(L_r(p_{ij}) \in H^0(W_0, \mathcal{L}_0)\) defines \(\sigma_{\mathrm{anti}}\)-invariant global sections \(s'_0 := (w')^2 - (p^* Q)(z')^2 \in H^0(W', \mathcal{O}_{W'}(2))\) and \(s'_r := p^* L_r \in H^0(W', p^* \mathcal{L}_0)\) (\(1 \le r \le c\)) cutting out a \(\sigma_{\mathrm{anti}}\)-invariant closed subscheme \(\overline{X} \subset W'\). Both \(\mathcal{O}_{W'}(2)\) and \(p^* \mathcal{L}_0\) are base-point-free toric line bundles on \(W'\), and normalizing \(w'\) to have integral norm \(1\) on \(S_\infty\) gives \(\|s'_0\| = 1\) everywhere on \(S_\infty\).
+
+To resolve the rational map \(W' \dashrightarrow \mathcal{P}\), let \(\Delta_{\mathrm{diag}} \subset W_0\) denote the diagonal, let \(\mu_0 : \widetilde{W} := \mathrm{Bl}_{\Delta_{\mathrm{diag}}}(W_0) \to W_0\) be the blowup with exceptional divisor \(E_{\widetilde{W}}\) and projection \(\pi_B : \widetilde{W} \to \operatorname{Gr}(2, 5)\), so that \(\mu_0^* \mathcal{L}_0 \cong \pi_B^* \mathcal{O}_{\mathrm{Pl}}(1) \otimes \mathcal{O}(E_{\widetilde{W}})\) via \(p_{ij}^{\mathrm{lift}} = e \cdot p_{ij}^{\mathrm{Gr}}\) (for a local defining equation \(e\) of \(E_{\widetilde{W}}\)). Set \(\mathcal{P}_{\widetilde{W}} := \widetilde{W} \times_{\operatorname{Gr}(2,5)} \mathcal{P}\) with projections \(\mathrm{pr}_{\mathcal{P}} : \mathcal{P}_{\widetilde{W}} \to \mathcal{P}\) and \(\mathrm{pr}_{\widetilde{W}} : \mathcal{P}_{\widetilde{W}} \to \widetilde{W}\), and set \(W'_{\widetilde{W}} := \widetilde{W} \times_{W_0} W'\). On \(W'_{\widetilde{W}} \setminus \{z' = 0\}\) and \(\mathcal{P}_{\widetilde{W}} \setminus \{z = 0\}\), the rational map \(\mathcal{P}_{\widetilde{W}} \dashrightarrow W'_{\widetilde{W}}\) given in fiber coordinates by \([z : w] \mapsto [z' : w'] = [z : e w]\) identifies the affine coordinate \(w' / (p_{01}^{\mathrm{lift}} z')\) with \(w / (p_{01}^{\mathrm{Gr}} z)\). Because \(\sigma_{\mathrm{anti}}\) leaves both \(w'\) and \(p_{01}^{\mathrm{lift}} z'\) invariant, \(\sigma_{\mathrm{anti}}\) acts \textbf{trivially} on the \(\mathbb{P}^1\)-fibers of \(\mathrm{pr}_{\widetilde{W}} : \mathcal{P}_{\widetilde{W}} \to \widetilde{W}\) and \textbf{trivially} on \(X\) (it does not induce the deck involution of \(X \to M\)). The indeterminacy locus of \(\mathcal{P}_{\widetilde{W}} \dashrightarrow W'_{\widetilde{W}}\) is the smooth \(\sigma_{\mathrm{anti}}\)-invariant codimension-\(2\) center \(\Sigma_0 := \mathrm{pr}_{\widetilde{W}}^{-1}(E_{\widetilde{W}}) \cap \{z = 0\} \subset \mathcal{P}_{\widetilde{W}}\), which is disjoint from \(\widehat{X} := \mathrm{pr}_{\mathcal{P}}^{-1}(X) \subset \mathcal{P}_{\widetilde{W}}\) (since \(z\) never vanishes on \(\widehat{X}\)). Blowing up \(\mathcal{P}_{\widetilde{W}}\) along \(\Sigma_0\) produces a smooth projective \(\sigma_{\mathrm{anti}}\)-equivariant resolution \(\mu' : \widetilde{W}'' := \mathrm{Bl}_{\Sigma_0}(\mathcal{P}_{\widetilde{W}}) \to W'\) that is an isomorphism off \(p^{-1}(\Delta_{\mathrm{diag}})\) and contains \(\widehat{X}\) unmodified, with \((\mu')^*(s'_0) = e^2 s_0\) on \(\mathcal{P}_{\widetilde{W}} \setminus \Sigma_0\).
+
+We verify the three steps of our proof on \((W', \widetilde{W}'', \overline{X})\):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{Sign vanishing and Vandermonde isolation:} On \(W'\), \(p_{ij}|_{\Delta_{\mathrm{diag}}} = 0\) forces \(s'_0|_{\Delta_{\mathrm{diag}}} = (w')^2 = 0\), so \((\overline{X} \cap p^{-1}(\Delta_{\mathrm{diag}}))_{\mathrm{red}} = \Delta_{\mathrm{diag}} \times \{w' = 0\}\) is fixed pointwise by \(\sigma_{\mathrm{anti}}\) (since \(\sigma_{\mathrm{anti}}\) fixes \(\Delta_{\mathrm{diag}}\) pointwise and acts on the fiber of \(W'\) over \(\Delta_{\mathrm{diag}}\) by \([z' : w'] \mapsto [-z' : w']\), which fixes \([1 : 0]\)). Similarly, \(E := \widehat{X} \cap \mathrm{pr}_{\widetilde{W}}^{-1}(E_{\widetilde{W}})\) is fixed pointwise by \(\sigma_{\mathrm{anti}}\) because \(\sigma_{\mathrm{anti}}\) fixes \(E_{\widetilde{W}} = \mathbb{P}(\mathcal{E}) \subset \widetilde{W}\) pointwise and acts trivially on the \(\mathbb{P}^1\)-fibers of \(\mathrm{pr}_{\widetilde{W}} : \mathcal{P}_{\widetilde{W}} \to \widetilde{W}\). Finally, let \(E'' \subset \widetilde{W}''\) denote the strict transform of \(\mathrm{pr}_{\widetilde{W}}^{-1}(E_{\widetilde{W}})\), and let us determine \((Z'_E)_{\mathrm{red}} := (\mu')^{-1}(\Delta_{\mathrm{diag}} \times \{w' = 0\})_{\mathrm{red}} \subset \widetilde{W}''\). Near \(\Sigma_0\) (where \(w \neq 0\)), \(\widetilde{W}''\) is locally cut out in \(\mathcal{P}_{\widetilde{W}} \times \mathbb{P}^1_{[\alpha : \beta]}\) by \(\alpha e = \beta z\), and the resolved morphism \(\mu'\) sends \([\alpha : \beta]\) to \([z' : w'] = [\alpha : \beta w]\). Because \(\sigma_{\mathrm{anti}}\) acts by \(-1\) on the normal direction to \(E_{\widetilde{W}}\) (so an anti-invariant local defining equation \(e\) of \(E_{\widetilde{W}}\) can be chosen) and trivially on the normal direction to \(\{z = 0\}\), it acts on \(E_{\Sigma_0}\) by \([\alpha : \beta] \mapsto [-\alpha : \beta]\). The condition \(w' = 0\) on \(E_{\Sigma_0}\) cuts out precisely \(\{\beta = 0\} = \{[\alpha : \beta] = [1 : 0]\} = E_{\Sigma_0} \cap E''\). Thus \((Z'_E)_{\mathrm{red}} = E''\), which is fixed pointwise by \(\sigma_{\mathrm{anti}}\) (as \([-1 : 0] = [1 : 0]\)). By nilpotent invariance, \(H^*(\overline{X} \cap p^{-1}(\Delta_{\mathrm{diag}}), \mathbb{Q}_\ell)^{\operatorname{sgn}} = H^*(E, \mathbb{Q}_\ell)^{\operatorname{sgn}} = H^*(Z'_E, \mathbb{Q}_\ell)^{\operatorname{sgn}} = 0\). Since \(\mathrm{pr}_{\mathcal{P}}|_{\widehat{X}} : \widehat{X} = X \times_{\operatorname{Gr}(2,5)} \mathbb{P}(\mathcal{E})^2 \to X\) is a \(\mathbb{P}^1 \times \mathbb{P}^1\)-bundle on which \(\sigma_{\mathrm{anti}}\) swaps the two \(\mathbb{P}^1\)-factors while acting trivially on \(X\), Proposition 3.3 holds verbatim with \((\mathrm{pr}_{\mathcal{P}}|_{\widehat{X}})_*(\Delta_2^2) = -2 \neq 0\).
+\item
+  \emph{Characteristic-\(p\) Bertini smoothing on \(W'_{F_\rho}\):} Because \(|\mathcal{O}_{W'}(1)|\) embeds \(W' \setminus S_\infty\) as a \textbf{locally closed} subvariety of \(\mathbb{P}^{25}\) (contracting \(S_\infty\) to the cone vertex), \(\mathcal{O}_{W'}(2 p^\kappa)\) is \(1\)-jet surjective at every point of \(W' \setminus S_\infty\) (in all \(9\) tangent directions), while \(p^* \mathcal{L}_0^{\otimes p^\kappa}\) is \(1\)-jet surjective along all \(8\) base directions of \(W_0\). In the affine space \(V := H^0(W'_{F_\rho}, \mathcal{O}_{W'}(2 p^\kappa)) \times H^0(W'_{F_\rho}, p^* \mathcal{L}_0^{\otimes p^\kappa})^c\), let \(\mathcal{Z}^\circ \subset (W'_{F_\rho} \setminus S_\infty) \times_{F_\rho} V\) be the \(F_\rho\)-defined closed singular incidence locus over the non-proper open \(W'_{F_\rho} \setminus S_\infty\), and let \(\overline{B^\circ} \subset V\) be the Zariski closure (scheme-theoretic image) of its projection to \(V\). Over \(\bar F_\rho\), the exact Jacobian codimension count of Theorem 4.1 gives codimension \(|S| + 8\) over \(W_0\) (dim \(8\)) when \(0 \notin S\), and \(|S| + 9\) over \(W' \setminus S_\infty\) (dim \(9\)) when \(0 \in S\), yielding \(\dim \overline{B^\circ} \le \dim V - 1\). Hence \(\Omega := V \setminus \overline{B^\circ}\) is a nonempty Zariski-open subset defined over \(F_\rho\). Since \(\|s'_0\| = 1\) on \(S_\infty\), the tilted section \(h_0\) and any \(t\)-adically close perturbation \(\tilde h_0\) satisfy \(\|\tilde h_0\| = 1 > 0\) on \(S_\infty\), so \(Y = \{\tilde h_0 = \tilde h_1 = \cdots = \tilde h_c = 0\} \subset W'_{F_\rho}\) is disjoint from \(S_\infty\); picking \((\tilde h_0, \dots, \tilde h_c) \in \Omega(F_\rho)\) in the \(t\)-adic ball yields a smooth complete intersection \(Y \subset W'_{F_\rho}\) of pure codimension \(c + 1\).
+\item
+  \emph{Three-step Kummer invariance and injection:} Since \(\mathcal{O}_{W'}(2)\) and \(p^* \mathcal{L}_0\) are base-point-free toric line bundles on the smooth projective toric variety \(W'\), Proposition 5.4 (with Step 2 above replacing Theorem 4.1 and Corollary 4.2 in Proposition 5.4 Steps 2--3), Theorem 6.1, and Lemma 2.1 apply verbatim, establishing Deligne\textquotesingle s \(\ell\)-adic weight-monodromy conjecture for \(H^i(X_{\bar k}, \overline{\mathbb{Q}}_\ell)\) for every \(i \ge 0\). \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proof}[Proof of Corollary C]
+Part (1) is immediate from Theorem A (with \(u = 0\)). For (2), a \(d\)-plane \(V \in \operatorname{Gr}(d, n)\) lies in \(Z = \{P_1 = \cdots = P_r = 0\} \subset \mathbb{P}^{n-1}\) (\(\deg P_i = d_i\)) if and only if the global section \((P_1, \dots, P_r)\) of \(\mathcal{F} := \bigoplus_{i=1}^r \operatorname{Sym}^{d_i}(\mathcal{E}^*)\) vanishes at \(V\); when \(F_{d-1}(Z)\) is smooth of expected codimension \(\sum_{i=1}^r \binom{d_i + d - 1}{d - 1} = \operatorname{rank}(\mathcal{F})\), Theorem B applies directly. For (3), smooth ordinary Gushel--Mukai varieties (\(2 \le n \le 5\)) are covered by Theorem A, smooth special Gushel--Mukai varieties (\(2 \le n \le 6\)) by Proposition 7.2, and smooth Debarre--Voisin fourfolds (zero loci of sections of \(\bigwedge^3 \mathcal{E}^*\) of codimension \(20\) on \(\operatorname{Gr}(6, 10)\)) by Theorem B with \(\lambda = (1, 1, 1)\).
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{BKV25}
+
+\bibitem[BKV25]{BKV25} F. Binda, H. Kato, and A. Vezzani, \emph{On the \(p\)-adic weight-monodromy conjecture for complete intersections in toric varieties}, arXiv:2207.00369v2 (10 June 2025).
+
+\bibitem[Del80]{Del80} P. Deligne, \emph{La conjecture de Weil. II}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{52} (1980), 137--252.
+
+\bibitem[dJ96]{dJ96} A. J. de Jong, \emph{Smoothness, semi-stability and alterations}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{83} (1996), 51--93.
+
+\bibitem[DK18]{DK18} O. Debarre and A. Kuznetsov, \emph{Gushel--Mukai varieties: classification and birationalities}, Algebr. Geom. \textbf{5} (2018), no. 1, 15--76.
+
+\bibitem[DV10]{DV10} O. Debarre and C. Voisin, \emph{Hyper-K\"ahler fourfolds and Grassmann geometry}, J. Reine Angew. Math. \textbf{649} (2010), 63--87.
+
+\bibitem[Hub96]{Hub96} R. Huber, \emph{\'Etale Cohomology of Rigid Analytic Varieties and Adic Spaces}, Aspects of Mathematics \textbf{E30}, Friedr. Vieweg \& Sohn, Braunschweig, 1996.
+
+\bibitem[Hub98]{Hub98} R. Huber, \emph{A finiteness result for direct image sheaves on the \'etale site of rigid analytic varieties}, J. Algebraic Geom. \textbf{7} (1998), no. 2, 359--403.
+
+\bibitem[Ito05]{Ito05} T. Ito, \emph{Weight-monodromy conjecture over equal characteristic local fields}, Amer. J. Math. \textbf{127} (2005), no. 3, 647--658.
+
+\bibitem[PS89]{PS89} K. H. Paranjape and V. Srinivas, \emph{Self maps of homogeneous spaces}, Invent. Math. \textbf{98} (1989), no. 2, 425--444.
+
+\bibitem[RZ82]{RZ82} M. Rapoport and Th. Zink, \emph{\"Uber die lokale Zetafunktion von Shimuravariet\"aten. Monodromiefiltration und verschwindende Zyklen in ungleicher Charakteristik}, Invent. Math. \textbf{68} (1982), 21--101.
+
+\bibitem[Sch12]{Sch12} P. Scholze, \emph{Perfectoid spaces}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{116} (2012), 245--313.
+
+\bibitem[SGA4\textonehalf]{SGA4h} P. Deligne (avec la collaboration de J.-F. Boutot, A. Grothendieck, L. Illusie et J.-L. Verdier), \emph{Cohomologie \'etale (SGA 4\textonehalf{})}, Lecture Notes in Math. \textbf{569}, Springer-Verlag, Berlin--Heidelberg--New York, 1977.
+
+\bibitem[Wea23]{Wea23} P. Wear, \emph{Perfectoid covers of abelian varieties and the weight-monodromy conjecture}, arXiv:2303.05610 (2023).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,58 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Section 1, setting (quasi-unipotence, monodromy filtration, statement of the conjecture)	11		NOT COUNTED	Background with cited facts; the monodromy filtration is defined in Lean as IsMonodromyFiltration.
+Section 1, Weil q-numbers form a weight notion (used in Lemma 2.1)	11	WMFlags.weil_numbers_weights	PROVED	For q > 1 in a field of characteristic 0: a Weil q-number has one weight, and q^-1 alpha has weight w - 2; so Lemma 2.1 applies to Weil q-numbers.
+Section 1, Weil q-numbers under inversion (used with Corollary 2.2 and Theorem B)	11,68	WMFlags.weil_numbers_inverse	PROVED	alpha of weight w gives alpha^-1 of weight -w; this is the inversion hypothesis of cor2_2_symmetry and theoremB_final_step for Weil q-numbers.
+Section 1, history and the endomorphism-rigidity obstruction	13-15		NOT COUNTED	History and motivation.
+Theorem A	21-24		not formalized	Statement about etale cohomology of varieties over p-adic fields; Mathlib has no weights, monodromy operators or perfectoid comparisons for it.
+Theorem A, remark: constant ratio a_r/b_r for powers of one polarization	24	WMFlags.theoremA_constant_ratio	PROVED	(a_r, b_r) = d_r (a, b) with d_r >= 1 gives a_r >= b_r for all r or a_r <= b_r for all r.
+Theorem B	26-29		not formalized	Etale cohomology of zero loci on Grassmannian-toric products. Mathlib defines l-adic (pro-etale) cohomology of schemes, but not the weights, monodromy operators or perfectoid comparisons used here.
+Corollary C	31-36		not formalized	Follows from Theorems A and B and Proposition 7.2; outside Mathlib. Its counts are rows corC_rank and corC_numbers.
+Section 1.2, strategy of proof	40-48		NOT COUNTED	Route words; each step is a row below.
+Lemma 2.1	56-64	WMFlags.lemma2_1	PROVED	Over an algebraically closed field, for any weight notion in which a number has at most one weight and q^-1 lowers a weight by 2 (Weil q-numbers with q > 1, row weil_numbers_weights). Some monodromy filtration of N on V is pure-graded.
+Lemma 2.1, for the monodromy filtration of V	56-64	WMFlags.lemma2_1_all	PROVED	Every monodromy filtration of N on V is pure-graded (uses the uniqueness row).
+Uniqueness of the monodromy filtration [Sch12, Def./Prop. 9.2], used in Lemma 2.1	11,64	WMFlags.monodromy_filtration_unique	PROVED	Proved here, not cited.
+Corollary 2.2, first claim: V^dual = V(i + 2 delta) (Poincare duality, Hard Lefschetz)	66-68		not formalized	Etale cohomology; enters the next row as its hypothesis.
+Corollary 2.2, second claim: weight symmetry from V^dual = V(w0)	66-68	WMFlags.cor2_2_symmetry	PROVED	The deduction: if V^dual = V(w0) as Frobenius modules and weights change sign under inversion (row weil_numbers_inverse for Weil q-numbers), then dim V_{w0+r} = dim V_{w0-r}.
+Section 3, dimensions of B, W, the fibres and delta	77-82	WMFlags.section3_dimensions	PROVED	delta is an integer; dim B + 2 delta = N; d_Xhat = d_X + 2 delta = N - R.
+Lemma 3.1	96-101		not formalized	Geometry of the Stiefel-Plucker frame map.
+Proposition 3.2	107-127		not formalized	Compactly supported etale cohomology of strata; its combinatorial step is the next row.
+Proposition 3.2, inductive step: pigeonhole vanishing of the sign projection	113-114	WMFlags.prop3_2_pigeonhole	PROVED	Every monomial prod_b xi_b^{a_b} with all a_b <= r - 1 < k - 1 is killed by sum_sigma sgn(sigma) sigma.
+Section 3.2, e_chi is a projection	105	WMFlags.sec3_2_signSum_idem	PROVED	(sum_sigma sgn(sigma) sigma)^2 = k! sum_sigma sgn(sigma) sigma.
+Proposition 3.3(1), surviving monomials	144	WMFlags.prop3_3_1_survivors	PROVED	With exponents 0 <= a_b <= k - 1, a monomial survives the sign projection iff the exponents are distinct.
+Proposition 3.3(1), the surviving orbit is +-Delta	144	WMFlags.prop3_3_1_vandermonde	PROVED	Sign projection of prod_b xi_b^{tau(b)} is +-Delta_k.
+Proposition 3.3(1), the isomorphism H^i(X)(-delta) = H^{i+2delta}(Xhat)^chi	135		not formalized	Projective bundle formula in etale cohomology.
+Proposition 3.3(1), the chi-part of the span of the basis monomials is spanned by Delta	144	WMFlags.prop3_3_1_span	PROVED	The sign projection of any combination of monomials with exponents 0..k-1 is a multiple of Delta_k.
+Proposition 3.3(2)	136,145-150		not formalized	Proper descent and Mayer-Vietoris in etale cohomology.
+Proposition 3.3(3), expansion of Delta_k	151	WMFlags.prop3_3_3_expansion	PROVED	Delta_k = (-1)^{k(k-1)/2} sum_tau sgn(tau) prod_b xi_b^{tau(b)}.
+Proposition 3.3(3), sign of w0(b) = k + 1 - b	151	WMFlags.prop3_3_3_revSign	PROVED	sgn = (-1)^{k(k-1)/2}.
+Proposition 3.3(3), the Gysin value of Delta_k^2	137-138,151	WMFlags.prop3_3_3_gysin	PROVED	Per block, as in the paper's proof; the pushforward of xi^m is 0 below k - 1, 1 at k - 1 and arbitrary above (independent of the Chern classes).
+Proposition 3.3(3), the constant is nonzero	138	WMFlags.prop3_3_3_nonzero	PROVED	prod_j (-1)^{k_j(k_j-1)/2} k_j! is a nonzero integer (the class is nonzero when X is nonempty).
+Proposition 3.3(3), the integral identity	139-140		not formalized	Projection formula in etale cohomology.
+Theorem 4.1	159-170		not formalized	Bertini smoothness: incidence varieties and dimensions; the two rows below are its linear-algebra and counting steps.
+Theorem 4.1, the 1-jet map J_{S,x,lambda} is surjective	166-168	WMFlags.thm4_1_jet_surjective	PROVED	Abstract linear algebra: each section space r is 1-jet surjective onto its value and its active factors A(r), and its differential vanishes off A(r); then the values and the combined differential sum_r lambda_r d h_r (all lambda_r nonzero) can be prescribed on A(S).
+Theorem 4.1, the dimension count	169	WMFlags.thm4_1_count	PROVED	D(S) + (|S| - 1) + (dim V_S - |S| - D(S)) = dim V_S - 1.
+Corollary 4.2	172-174		not formalized	t-adic density in V(F_rho).
+Corollary 4.2, a product of infinite sets meets every nonempty Zariski-open set	174	WMFlags.cor4_2_grid	PROVED	A nonzero polynomial over a field is nonzero somewhere on a product of infinite sets. The t-adic ball containing such a grid is not formalized.
+Lemma 5.1	186-190		not formalized	Adic spaces.
+Section 5.1, power rule and ratio invariance	194-199		not formalized	Kummer sequence on adic and perfectoid spaces.
+Lemma 5.2, existence of the root (binomial series)	201-203		not formalized	Convergence on affinoid perfectoid algebras.
+Lemma 5.2, uniqueness of the root	201-203	WMFlags.lemma5_2_unique	PROVED	In a commutative ring with n a unit and I contained in the Jacobson radical, v1^n = v2^n with v1, v2 in 1 + I gives v1 = v2.
+Lemma 5.3, tilting of localized Kummer classes	205-213		not formalized	Tilting equivalence of etale topoi.
+Lemma 5.3, the sharp map is injective on l^nu-th roots of unity	213	WMFlags.lemma5_3_mu_inj	PROVED	x^{p^n} = 1 and x^{l^nu} = 1 with gcd(p, l) = 1 give x = 1.
+Lemma 5.3, compatible p-power roots of an l^nu-th root of unity	213	WMFlags.lemma5_3_mu_roots	PROVED	Existence and uniqueness of (y_n) with y_0 = zeta, y_{n+1}^p = y_n, y_n^{l^nu} = 1.
+Proposition 5.4	219-238		not formalized	Perfectoid approximation and tilting.
+Theorem 6.1	247-270		not formalized	Etale cohomology and tilting; its final logical step is the next row.
+Theorem 6.1, final step: a nonzero test pairing gives injectivity	249-270	WMFlags.thm6_1_injective	PROVED	For every nonzero a, a test vector b in the complementary degree with <a, b> nonzero and <f a, g b> = m <a, b> for some nonzero m.
+Proof of Theorem B, final paragraph: deduction via Lemma 2.1	272-274	WMFlags.theoremB_final_step	PROVED	The deduction: an equivariant embedding into a representation with weight-monodromy centred at w0, plus V^dual = V(w0) and inversion of weights, gives weight-monodromy for V. Its inputs (Theorem 6.1, Deligne's theorem, Corollary 2.2's first claim) are the hypotheses.
+Proof of Theorem B, last sentence: descent from a power of Frobenius and untwisting by delta	274	WMFlags.theoremB_descent	PROVED	If Phi^m twisted by (q^m)^delta has weight-monodromy centred at i + 2 delta for Weil q^m-numbers, then Phi has it centred at i for Weil q-numbers. The Galois identification over the extension is the hypothesis.
+Proposition 7.1	284-300		not formalized	Scheme-theoretic zero loci in products of Grassmannians; its dimension count is the next row.
+Proposition 7.1, dimension count	299	WMFlags.prop7_1_dimension	PROVED	sum_{j<=r} d_j(n-d_j) - sum_{j<r} d_j(n-d_{j+1}) = sum_{j<r} d_j(d_{j+1}-d_j) + d_r(n-d_r).
+Section 7.1, realizations of types A, B, C, D	302-311		not formalized	Flag varieties and Plucker line bundles; the type-D exponent identity is the next row.
+Section 7.1, type D with both spinor nodes omitted: exponents of 2L	311	WMFlags.section7_1_typeD	PROVED	2L = sum (2c_j) omega_j + (2a)(omega_{m-1} + omega_m) + (b - a)(2 omega_m), exponents >= 0 when b >= a.
+Section 7.2, proof of Theorem A	315-319		not formalized	Borel-Weil and geometry.
+Proposition 7.2	325-342		not formalized	Special Gushel-Mukai varieties; two of its algebraic steps are the next rows.
+Proposition 7.2, the Plucker coordinates are fixed by the anti-symmetric swap	332-333	WMFlags.prop7_2_plucker	PROVED	-(swap* p_ij) = p_ij for p_ij = x_i y_j - x_j y_i.
+Proposition 7.2, the constant (pi)_*(Delta_2^2) = -2	340	WMFlags.prop7_2_gysin	PROVED	Case k = 2 of the Gysin value.
+Corollary C(2), the expected codimension	35,344	WMFlags.corC_rank	PROVED	Number of degree-m monomials in d variables = binom(m + d - 1, d - 1).
+Corollary C(3) and Proposition 7.2, dimension counts	36,330,344	WMFlags.corC_numbers	PROVED	binom(6,3) = 20; 24 - 20 = 4; dim W' = 9.
+References	350-367		NOT COUNTED	Bibliography.
