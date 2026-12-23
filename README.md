@@ -1,9 +1,11 @@
 # Deligne's Weight-Monodromy Conjecture Proved for Complete Intersections in Classical Flag Varieties
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
-
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Deligne's Weight-Monodromy Conjecture Proved for Complete Intersections in Classical Flag Varieties*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/SFZJZ.UEBVH  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25563473  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25320744  
+**Hexagon:** https://hexagonmath.org/2612.03664  
 
 ## Summary
 
@@ -11,17 +13,14 @@ Over any finite extension `k` of `ℚ_p` and any prime `ℓ ≠ p`, we prove Del
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/weight_monodromy_classical_flag_varieties_v1.pdf` | Frozen `v1` manuscript PDF (20 pages) |
-| `paper/weight_monodromy_classical_flag_varieties.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`WMFlags`, `32` `PROVED` mapped declarations across `18` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/weight_monodromy_classical_flag_varieties_v2.pdf` — Frozen `v2` manuscript PDF (20 pages).
+- `paper/weight_monodromy_classical_flag_varieties_v2.tex` — Standalone public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1`](https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v1/lean), Apache License 2.0).
+- Earlier release: tag [`v1`](https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v1).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`32` `PROVED` mapped declarations, `0` custom axioms; Theorems A and B, Corollary C, and Theorem 6.1 kept in paper):** Algebraic and combinatorial steps of the proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including Lemma 2.1 for Weil `q`-numbers, uniqueness of the monodromy filtration, the sign-projection and Vandermonde computations of Propositions 3.2 and 3.3, the linear algebra of Theorem 4.1, root uniqueness in Lemma 5.2, roots-of-unity calculations in Lemma 5.3, and the counts of Section 7 and Corollary C, together with the final algebraic deductions of Corollary 2.2, Theorem 6.1, and Theorem B taking their geometric inputs as hypotheses. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 28 of 32 checked statements are proved unconditionally (Weil q-number weight and inversion lemmas in Section 1, the constant-ratio remark for Theorem A, Lemma 2.1 and uniqueness of the monodromy filtration, Section 3 dimension counts, sign-projection idempotence, pigeonhole vanishing, surviving monomials, Vandermonde expansion, reversal sign, and polynomial Gysin pushforward identities in Propositions 3.2 and 3.3, abstract 1-jet surjectivity under per-factor surjectivity hypotheses and the dimension count in Theorem 4.1, polynomial nonvanishing on infinite grids in Corollary 4.2, root uniqueness in Lemma 5.2, root-of-unity steps in Lemma 5.3, the dimension count of Proposition 7.1, type-D exponent identities in Section 7.1, anti-symmetry of quadratic minors and the Gysin constant in Proposition 7.2, and the dimension and rank counts in Corollary C), and 4 (weight symmetry in Corollary 2.2, the injectivity step of Theorem 6.1, and the final deduction and Frobenius-power descent steps of Theorem B) are proved from unformalized cohomological and geometric premises established in the paper or cited: the duality isomorphism of Corollary 2.2 from cohomology duality and Hard Lefschetz, the test-pairing existence of Theorem 6.1, Deligne's equal-characteristic weight-monodromy theorem, and the Galois identification over the finite extension in Theorem B, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems A and B, Corollary C, Theorem 6.1, Propositions 3.2, 3.3, 5.4, 7.1, and 7.2, Lemmas 3.1, 5.1, 5.2, and 5.3, Theorem 4.1, Corollary 4.2, and the l-adic cohomological, adic, perfectoid-tilting, and geometric arguments are not formalized as stated.
 
 ## How to Verify
 

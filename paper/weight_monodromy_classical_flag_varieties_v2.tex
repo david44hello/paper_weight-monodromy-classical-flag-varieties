@@ -25,13 +25,15 @@
 \subjclass[2020]{Primary 14F20, 11G25; Secondary 14G45, 14M15}
 \keywords{weight-monodromy conjecture, perfectoid spaces, flag varieties, Grassmannians, Schur functors, complete intersections, Gushel--Mukai varieties}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25320745}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/SFZJZ.UEBVH}{mathpreprints.org/SFZJZ.UEBVH}
 \end{center}
 \vspace{0.5\baselineskip}
 
@@ -40,9 +42,17 @@ Let \(k\) be a finite extension of \(\mathbb{Q}_p\) and let \(\ell \neq p\) be a
 
 We prove the conjecture in every cohomological degree for every smooth projective variety over \(k\) that is a set-theoretic complete intersection of hypersurfaces in a polarized classical flag variety \((G/P) \times T\). Here \(G\) is any connected reductive group whose geometric simple factors have classical types \(A_n, B_n, C_n, D_n\), \(P\) is any parabolic subgroup, and \(T\) is any smooth projective toric variety. More generally, we prove it for every smooth zero locus of a regular section of a direct sum of nontrivial polynomial Schur-functor bundles on a product of Grassmannians and smooth projective toric varieties. Consequences include all smooth complete intersections in Grassmannians, in symplectic and orthogonal Grassmannians, and in partial and full classical flag varieties; smooth Fano varieties of \((d-1)\)-planes of expected dimension in complete intersections in \(\mathbb{P}^{n-1}\); all smooth Gushel--Mukai varieties; and all smooth Debarre--Voisin fourfolds.
 
-The proof pulls the variety back to a singular, possibly excess-dimensional subvariety of a product of projective spaces and toric varieties. A sign-character projection, a pigeonhole vanishing argument, and a Vandermonde class isolate its cohomology from the excess loci. We then tilt to a smooth complete intersection over a global function field, using a characteristic-\(p\) Bertini theorem and Kummer invariance of localized Chern classes, and conclude with Deligne\textquotesingle s equal-characteristic theorem, Poincar\'e duality, and Hard Lefschetz. Elementary steps of the proofs are verified in Lean.\footnotemark
+The proof pulls the variety back to a singular, possibly excess-dimensional subvariety of a product of projective spaces and toric varieties. A sign-character projection, a pigeonhole vanishing argument, and a Vandermonde class isolate its cohomology from the excess loci. We then tilt to a smooth complete intersection over a global function field, using a characteristic-\(p\) Bertini theorem and Kummer invariance of localized Chern classes, and conclude with Deligne\textquotesingle s equal-characteristic theorem, Poincar\'e duality, and Hard Lefschetz.\footnotemark[2]
 \end{abstract}
-\footnotetext{Lean's mathematical library does not yet contain the \'etale-cohomological and perfectoid machinery of Theorems A and B, so those theorems are not formalized; the algebraic and combinatorial steps of their proofs are, and they are checked with lake comparator using nanoda 0.4.32. Lemma 2.1 for Weil $q$-numbers, the uniqueness of the monodromy filtration, the sign-projection and Vandermonde computations of Propositions 3.2 and 3.3, the linear algebra of Theorem 4.1, root uniqueness in Lemma 5.2, the roots-of-unity calculations in Lemma 5.3, and the counts of Section 7 and Corollary C are proved in Lean 4 from Lean's three standard axioms; the final deductions of Corollary 2.2, Theorem 6.1 and Theorem B are proved with their geometric inputs as hypotheses. Lean source: \url{https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{5.8}{6.6}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 21:06 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25320745}{doi:10.5281/zenodo.25320745} (latest \href{https://doi.org/10.5281/zenodo.25320744}{25320744}) $\cdot$ \href{https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03664}{Hexagon 2612.03664}
+\item \textbf{2026-12-23, 11:30 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25563473}{doi:10.5281/zenodo.25563473} $\cdot$ \href{https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_weight-monodromy-classical-flag-varieties/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 28 of 32 checked statements are proved unconditionally (Weil q-number weight and inversion lemmas in~Section~1, the constant-ratio remark for~Theorem~A, Lemma~2.1 and uniqueness of the monodromy filtration, Section~3 dimension counts, sign-projection idempotence, pigeonhole vanishing, surviving monomials, Vandermonde expansion, reversal sign, and polynomial Gysin pushforward identities in~Propositions~3.2 and~3.3, abstract 1-jet surjectivity under per-factor surjectivity hypotheses and the dimension count in~Theorem~4.1, polynomial nonvanishing on infinite grids in~Corollary~4.2, root uniqueness in~Lemma~5.2, root-of-unity steps in~Lemma~5.3, the dimension count of~Proposition~7.1, type-D exponent identities in~Section~7.1, anti-symmetry of quadratic minors and the Gysin constant in~Proposition~7.2, and the dimension and rank counts in~Corollary~C), and 4 (weight symmetry in~Corollary~2.2, the injectivity step of~Theorem~6.1, and the final deduction and Frobenius-power descent steps of~Theorem~B) are proved from unformalized cohomological and geometric premises established in the paper or cited: the duality isomorphism of~Corollary~2.2 from cohomology duality and Hard Lefschetz, the test-pairing existence of Theorem~6.1, Deligne's equal-characteristic weight-monodromy theorem, and the Galois identification over the finite extension in~Theorem~B, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~A and~B, Corollary~C, Theorem~6.1, Propositions~3.2, 3.3, 5.4, 7.1, and~7.2, Lemmas~3.1, 5.1, 5.2, and~5.3, Theorem~4.1, Corollary~4.2, and the l-adic cohomological, adic, perfectoid-tilting, and geometric arguments are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \newpage
 \setcounter{tocdepth}{1}
@@ -518,7 +528,7 @@ Part (1) is immediate from Theorem A (with \(u = 0\)). For (2), a \(d\)-plane \(
 \end{proof}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{BKV25}
 
