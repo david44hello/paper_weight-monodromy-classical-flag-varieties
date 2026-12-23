@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 11:39:30 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `0a557c1d26721af219cb3504bceab4691c05f9270be2a5e8b1d4d8fece0949b0`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 11:39:24 UTC** (signed by DigiCert, serial `0xAC2257344A3B8BC7943204693BFBE297`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 11:39 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981310 at 2026-12-23 13:40:58 UTC** (block hash `00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `0a557c1d26721af219cb3504bceab4691c05f9270be2a5e8b1d4d8fece0949b0`) at **`2026-12-23 11:39:24 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `weight_monodromy_classical_flag_varieties_v2_frozen.pdf.tsr` certifies `weight_monodromy_classical_flag_varieties_v2_frozen.pdf` (SHA-256 `5dfdf3c56f88aebf217461fdba498ba97cfa5bdcd838d75f120aad7ff199a5ac`) at **`2026-12-23 11:39:24 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `0a557c1d26721af219cb3504bceab4691c05f9270be2a5e8b1d4d8fece0949b0`) — **Pending Bitcoin confirmation — submitted 2026-12-23 11:39 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `weight_monodromy_classical_flag_varieties_v2_frozen.pdf.ots` certifies `weight_monodromy_classical_flag_varieties_v2_frozen.pdf` (SHA-256 `5dfdf3c56f88aebf217461fdba498ba97cfa5bdcd838d75f120aad7ff199a5ac`) — **Pending Bitcoin confirmation — submitted 2026-12-23 11:39 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `0a557c1d26721af219cb3504bceab4691c05f9270be2a5e8b1d4d8fece0949b0`) — **Confirmed in Bitcoin block #981310 at `2026-12-23 13:40:58 UTC`** (block `00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639`).
+- **OpenTimestamps (`.ots`):** `weight_monodromy_classical_flag_varieties_v2_frozen.pdf.ots` certifies `weight_monodromy_classical_flag_varieties_v2_frozen.pdf` (SHA-256 `5dfdf3c56f88aebf217461fdba498ba97cfa5bdcd838d75f120aad7ff199a5ac`) — **Confirmed in Bitcoin block #981310 at `2026-12-23 13:40:58 UTC`** (block `00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25563473
